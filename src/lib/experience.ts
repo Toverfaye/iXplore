@@ -1,0 +1,163 @@
+// Fictieve voorbeeldcontent — eenvoudig te vervangen door echte iXperium-labs en beelden.
+export type TechId = "robotica" | "ai" | "vr" | "ar" | "3dprint" | "twin";
+export type LabId = "robotics" | "xr" | "maker" | "data";
+
+export interface Answers {
+  company: string;
+  sector: string;
+  products: string;
+  challenge: string;
+  techs: TechId[];
+}
+
+export const emptyAnswers: Answers = { company: "", sector: "", products: "", challenge: "", techs: [] };
+
+export const sectors = [
+  { id: "maak", label: "Maakindustrie", emoji: "🏭", noun: "productielijn" },
+  { id: "zorg", label: "Zorg & welzijn", emoji: "🩺", noun: "zorgproces" },
+  { id: "onderwijs", label: "Onderwijs & training", emoji: "🎓", noun: "lesprogramma" },
+  { id: "bouw", label: "Bouw & installatie", emoji: "🏗️", noun: "bouwproject" },
+  { id: "logistiek", label: "Logistiek", emoji: "🚚", noun: "magazijn" },
+  { id: "retail", label: "Retail & food", emoji: "🛍️", noun: "winkelervaring" },
+  { id: "diensten", label: "Zakelijke diensten", emoji: "💼", noun: "klantproces" },
+];
+
+export const challenges = [
+  { id: "personeel", label: "Personeelstekort", desc: "Meer doen met dezelfde mensen", labs: ["robotics", "data"] as LabId[] },
+  { id: "opleiden", label: "Opleiden & onboarden", desc: "Sneller en veiliger leren", labs: ["xr", "data"] as LabId[] },
+  { id: "innovatie", label: "Nieuwe producten", desc: "Sneller prototypen en testen", labs: ["maker", "xr"] as LabId[] },
+  { id: "efficientie", label: "Efficiënter werken", desc: "Minder verspilling, meer inzicht", labs: ["data", "robotics"] as LabId[] },
+  { id: "klant", label: "Klantbeleving", desc: "Opvallen en overtuigen", labs: ["xr", "maker"] as LabId[] },
+  { id: "duurzaam", label: "Duurzaamheid", desc: "Materiaal en energie besparen", labs: ["data", "maker"] as LabId[] },
+];
+
+export const techs: { id: TechId; label: string; emoji: string; lab: LabId }[] = [
+  { id: "robotica", label: "Robotica", emoji: "🤖", lab: "robotics" },
+  { id: "ai", label: "AI", emoji: "🧠", lab: "data" },
+  { id: "vr", label: "Virtual Reality", emoji: "🥽", lab: "xr" },
+  { id: "ar", label: "Augmented Reality", emoji: "📱", lab: "xr" },
+  { id: "3dprint", label: "3D-printen", emoji: "🖨️", lab: "maker" },
+  { id: "twin", label: "Digital twins", emoji: "🪞", lab: "data" },
+];
+
+export interface Hotspot {
+  id: string;
+  yaw: number; // graden, 0 = recht vooruit
+  pitch: number;
+  title: string;
+  tech: string;
+  what: string;
+  apply: (a: Answers, noun: string) => string;
+  example: string;
+}
+
+export interface Lab {
+  id: LabId;
+  name: string;
+  tagline: string;
+  pano: string;
+  color: "ix-purple" | "ix-cyan" | "ix-yellow" | "ix-pink";
+  hex: string;
+  hotspots: Hotspot[];
+}
+
+const who = (a: Answers) => a.company || "jouw organisatie";
+const prod = (a: Answers) => a.products || "jullie producten";
+
+export const labs: Lab[] = [
+  {
+    id: "robotics", name: "Robotica Lab", tagline: "Cobots die naast je mensen werken", pano: "/panos/robotics.jpg",
+    color: "ix-purple", hex: "#60318F",
+    hotspots: [
+      { id: "cobot", yaw: -55, pitch: -8, title: "Collaboratieve robotarm", tech: "Robotica",
+        what: "Een cobot die veilig naast mensen werkt en binnen een uur een nieuwe taak leert.",
+        apply: (a, n) => `In het ${n} van ${who(a)} kan een cobot repetitieve handelingen rond ${prod(a)} overnemen, zodat medewerkers zich richten op vakmanschap.`,
+        example: "Fictief: een meubelmaker liet een cobot schuren en won 12 uur per week." },
+      { id: "vision", yaw: 50, pitch: -6, title: "Robot met camera-vision", tech: "Robotica + AI",
+        what: "Camera's laten de robot onderdelen herkennen en kwaliteit controleren.",
+        apply: (a) => `Automatische kwaliteitscontrole van ${prod(a)}: afwijkingen worden gespot voordat ze bij de klant zijn.`,
+        example: "Fictief: een voedselproducent halveerde afkeur met een vision-check." },
+      { id: "learn", yaw: 0, pitch: 2, title: "Leer- en ontwerpplein", tech: "Co-creatie",
+        what: "Hier ontwerp je samen met studenten en onderzoekers je eerste robot-proof-of-concept.",
+        apply: (a) => `${who(a)} kan hier in één sessie een haalbaarheidsscan laten doen met studenten van HAN en ROC.`,
+        example: "Workshop van 3 uur, inclusief demonstratie op jouw eigen product." },
+    ],
+  },
+  {
+    id: "xr", name: "XR Lab", tagline: "Leren en beleven in virtuele werelden", pano: "/panos/xr.jpg",
+    color: "ix-pink", hex: "#D96BAE",
+    hotspots: [
+      { id: "vrtrain", yaw: 0, pitch: 0, title: "VR-trainingsruimte", tech: "Virtual Reality",
+        what: "Oefen gevaarlijke of dure situaties veilig en eindeloos herhaalbaar.",
+        apply: (a, n) => `Nieuwe collega's van ${who(a)} oefenen het ${n} in VR voordat ze de echte werkvloer op gaan.`,
+        example: "Fictief: een installateur verkortte onboarding van 6 naar 3 weken." },
+      { id: "ar", yaw: -70, pitch: -4, title: "AR-instructies", tech: "Augmented Reality",
+        what: "Digitale instructies verschijnen precies op de plek waar je werkt.",
+        apply: (a) => `Monteurs zien stap-voor-stap AR-instructies bovenop ${prod(a)} — minder fouten, minder handboeken.`,
+        example: "Werkt op tablet, telefoon of AR-bril." },
+      { id: "showroom", yaw: 75, pitch: -2, title: "Virtuele showroom", tech: "VR / AR",
+        what: "Laat klanten je product beleven voordat het bestaat.",
+        apply: (a) => `Klanten van ${who(a)} lopen virtueel door of om ${prod(a)} heen en kiezen samen met jou de uitvoering.`,
+        example: "Fictief: een keukenbouwer verhoogde conversie met 30%." },
+    ],
+  },
+  {
+    id: "maker", name: "Maker Lab", tagline: "Van idee naar tastbaar prototype", pano: "/panos/maker.jpg",
+    color: "ix-yellow", hex: "#F4E82B",
+    hotspots: [
+      { id: "printers", yaw: -60, pitch: -6, title: "3D-printfarm", tech: "3D-printen",
+        what: "Tientallen printers voor kunststof, hars en flexibele materialen.",
+        apply: (a) => `Test een nieuwe versie van ${prod(a)} in dagen in plaats van maanden — print, voel, verbeter.`,
+        example: "Fictief: een startup ging van schets naar 5 prototypes in één week." },
+      { id: "laser", yaw: 65, pitch: -8, title: "Lasersnijder", tech: "Digitale productie",
+        what: "Snijdt en graveert hout, acryl en karton op de tiende millimeter.",
+        apply: (a) => `Maatwerkverpakkingen of displays voor ${prod(a)} snel ontwerpen en testen.`,
+        example: "Ook geschikt voor kleine series en personalisatie." },
+      { id: "tables", yaw: 5, pitch: -14, title: "Prototype-tafels", tech: "Design thinking",
+        what: "Samen ontwerpen met makers, studenten en jouw team.",
+        apply: (a) => `Een design-sprint waarin ${who(a)} de uitdaging '${a.challenge || "innovatie"}' omzet in een tastbaar concept.`,
+        example: "Sprint van 2 dagen, inclusief presentatie aan jouw MT." },
+    ],
+  },
+  {
+    id: "data", name: "AI & Digital Twin Lab", tagline: "Slim beslissen met data", pano: "/panos/data.jpg",
+    color: "ix-cyan", hex: "#40B9E8",
+    hotspots: [
+      { id: "twin", yaw: 0, pitch: 4, title: "Digital twin-wand", tech: "Digital twins",
+        what: "Een live digitale kopie van een fabriek, gebouw of proces.",
+        apply: (a, n) => `Simuleer veranderingen in het ${n} van ${who(a)} digitaal voordat je één euro investeert.`,
+        example: "Fictief: een logistiek centrum testte 40 layouts virtueel." },
+      { id: "ai", yaw: 62, pitch: 2, title: "AI-inzichten", tech: "Artificial Intelligence",
+        what: "Voorspellend onderhoud, anomaliedetectie en slimme planning.",
+        apply: (a) => `AI voorspelt pieken en storingen rond ${prod(a)} — en helpt bij: ${a.challenge || "efficiënter werken"}.`,
+        example: "We starten met jullie eigen data in een veilige sandbox." },
+      { id: "iot", yaw: -68, pitch: -10, title: "Sensoren & IoT", tech: "IoT",
+        what: "Kleine sensoren die alles meten: temperatuur, trilling, energie.",
+        apply: (a) => `Meet energieverbruik en gebruik bij ${who(a)} en maak duurzaamheid zichtbaar.`,
+        example: "Starterskit met 10 sensoren, binnen een week live." },
+    ],
+  },
+];
+
+export const sectorNoun = (id: string) => sectors.find((s) => s.id === id)?.noun ?? "proces";
+export const sectorLabel = (id: string) => sectors.find((s) => s.id === id)?.label ?? id;
+export const challengeLabel = (id: string) => challenges.find((c) => c.id === id)?.label ?? id;
+
+/** Rangschikt labs op basis van gekozen technologieën en uitdaging. */
+export function buildRoute(a: Answers): { lab: Lab; score: number; reasons: string[] }[] {
+  return labs
+    .map((lab) => {
+      let score = 1;
+      const reasons: string[] = [];
+      const t = techs.filter((x) => a.techs.includes(x.id) && x.lab === lab.id);
+      if (t.length) { score += 3 * t.length; reasons.push(`Interesse in ${t.map((x) => x.label).join(" & ")}`); }
+      const c = challenges.find((x) => x.id === a.challenge);
+      if (c) {
+        const idx = c.labs.indexOf(lab.id);
+        if (idx >= 0) { score += idx === 0 ? 4 : 2; reasons.push(`Past bij jullie uitdaging: ${c.label.toLowerCase()}`); }
+      }
+      if (!reasons.length) reasons.push("Verrassend perspectief voor jullie organisatie");
+      return { lab, score, reasons };
+    })
+    .sort((x, y) => y.score - x.score);
+}
