@@ -50,8 +50,8 @@ function Experience() {
   const setA = (p: Partial<Answers>) => setS((o) => ({ ...o, answers: { ...o.answers, ...p } }));
   const idx = STEPS.indexOf(s.step);
   const go = (step: Step) => { set({ step }); if (typeof window !== "undefined") window.scrollTo({ top: 0 }); };
-  const next = () => go(STEPS[Math.min(idx + 1, STEPS.length - 1)]);
-  const back = () => go(STEPS[Math.max(idx - 1, 0)]);
+  const next = () => go(STEPS[Math.min(idx + 1, STEPS.length - 1)]!);
+  const back = () => go(STEPS[Math.max(idx - 1, 0)]!);
   const restart = () => { sessionStorage.removeItem(KEY); setS(initial); };
 
   if (s.step === "welkom") return <Welcome onStart={next} />;
@@ -245,7 +245,7 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
       </ol>
       <div className="mt-10 flex justify-between">
         <button onClick={onBack} className="rounded-full px-6 py-3 font-semibold hover:bg-muted">← Terug</button>
-        <button onClick={() => onStart(route[0].lab.id)} className="rounded-full bg-primary px-8 py-4 font-display text-xl text-primary-foreground shadow-pop hover:-translate-y-0.5">Stap de labs in 🥽</button>
+        <button onClick={() => onStart(route[0]!.lab.id)} className="rounded-full bg-primary px-8 py-4 font-display text-xl text-primary-foreground shadow-pop hover:-translate-y-0.5">Stap de labs in 🥽</button>
       </div>
     </main>
   );
@@ -343,7 +343,7 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
     const lab = labs.find((l) => l.id === lid)!;
     return { lab, h: lab.hotspots.find((h) => h.id === hid)! };
   }).filter((x) => x.h);
-  const top = buildRoute(a)[0].lab;
+  const top = buildRoute(a)[0]!.lab;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
