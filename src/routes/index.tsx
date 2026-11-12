@@ -60,7 +60,7 @@ function Experience() {
     <div className="min-h-screen bg-background text-foreground">
       <Header idx={idx} step={s.step} onJump={(st) => STEPS.indexOf(st) <= idx || s.answers.sector ? go(st) : null} onRestart={restart} />
       {s.step === "activiteit" && (
-        <QuestionShell n={1} title="Wat doet jouw bedrijf?" sub="We stemmen de hele rondleiding af op jullie werkveld." onBack={back} onNext={next} canNext={!!s.answers.sector && !!s.answers.company.trim()}>
+        <QuestionShell n={1} title="Wat doet jouw bedrijf?" sub="iXplore is gemaakt voor de maakindustrie. In welke tak zit jullie bedrijf?" onBack={back} onNext={next} canNext={!!s.answers.sector && !!s.answers.company.trim()}>
           <label className="mb-6 block">
             <span className="mb-2 block font-display text-lg">Bedrijfsnaam</span>
             <input className="w-full rounded-2xl border-2 border-foreground bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" placeholder="Bijv. Bakkerij Jansen" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
@@ -74,9 +74,9 @@ function Experience() {
       )}
       {s.step === "producten" && (
         <QuestionShell n={2} title="Wat maken of ontwikkelen jullie?" sub="Kort en concreet: we gebruiken dit in elk lab." onBack={back} onNext={next} canNext={s.answers.products.trim().length > 1}>
-          <textarea rows={4} className="w-full rounded-2xl border-2 border-foreground bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" placeholder="Bijv. maatwerk keukens, zorgapps, verpakte maaltijden…" value={s.answers.products} onChange={(e) => setA({ products: e.target.value })} />
+          <textarea rows={4} className="w-full rounded-2xl border-2 border-foreground bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" placeholder="Bijv. maatwerk keukens, kunststof onderdelen, verpakte maaltijden…" value={s.answers.products} onChange={(e) => setA({ products: e.target.value })} />
           <div className="mt-4 flex flex-wrap gap-2">
-            {["maatwerk meubels", "medische hulpmiddelen", "software", "installaties", "voedingsmiddelen"].map((t) => (
+            {["maatwerk meubels", "medische hulpmiddelen", "kunststof onderdelen", "machineonderdelen", "voedingsmiddelen"].map((t) => (
               <button key={t} onClick={() => setA({ products: t })} className="rounded-full bg-muted px-4 py-2 text-sm font-semibold hover:bg-secondary">+ {t}</button>
             ))}
           </div>
