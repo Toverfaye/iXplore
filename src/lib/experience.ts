@@ -1,4 +1,7 @@
 // Fictieve voorbeeldcontent — eenvoudig te vervangen door echte iXperium-labs en beelden.
+import type { LucideIcon } from "lucide-react";
+import { Armchair, Bot, BrainCircuit, Building2, Cog, Cpu, FlaskConical, Headset, Layers, Package, Printer, Smartphone, Stethoscope, UtensilsCrossed } from "lucide-react";
+
 export type TechId = "robotica" | "ai" | "vr" | "ar" | "3dprint" | "twin";
 export type LabId = "robotics" | "xr" | "maker" | "data";
 
