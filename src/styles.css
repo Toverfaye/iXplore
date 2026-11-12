@@ -68,8 +68,9 @@
   --color-ix-yellow: var(--ix-yellow);
   --color-ix-pink: var(--ix-pink);
   --color-ix-cream: var(--ix-cream);
-  --font-display: "Fredoka", system-ui, sans-serif;
-  --font-sans: "Nunito Sans", system-ui, sans-serif;
+  --font-display: "Overpass", system-ui, sans-serif;
+  --font-sans: "Overpass", system-ui, sans-serif;
+  --font-mono: "Overpass Mono", ui-monospace, monospace;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
