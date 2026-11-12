@@ -335,7 +335,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
 function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () => void; onRestart: () => void }) {
   const a = state.answers;
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "", format: "Kennismaking op locatie" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
   const [sent, setSent] = useState(false);
   const noun = sectorNoun(a.sector);
   const savedItems = state.saved.map((k) => {
@@ -347,7 +347,7 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const er: Record<string, string> = {};
+    const er: { name?: string; email?: string } = {};
     if (form.name.trim().length < 2) er.name = "Vul je naam in";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) er.email = "Vul een geldig e-mailadres in";
     setErrors(er);
