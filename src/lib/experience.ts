@@ -13,13 +13,13 @@ export interface Answers {
 export const emptyAnswers: Answers = { company: "", sector: "", products: "", challenge: "", techs: [] };
 
 export const sectors = [
-  { id: "maak", label: "Maakindustrie", emoji: "🏭", noun: "productielijn" },
-  { id: "zorg", label: "Zorg & welzijn", emoji: "🩺", noun: "zorgproces" },
-  { id: "onderwijs", label: "Onderwijs & training", emoji: "🎓", noun: "lesprogramma" },
-  { id: "bouw", label: "Bouw & installatie", emoji: "🏗️", noun: "bouwproject" },
-  { id: "logistiek", label: "Logistiek", emoji: "🚚", noun: "magazijn" },
-  { id: "retail", label: "Retail & food", emoji: "🛍️", noun: "winkelervaring" },
-  { id: "diensten", label: "Zakelijke diensten", emoji: "💼", noun: "klantproces" },
+  { id: "maak", label: "Maakindustrie", emoji: "🏭", noun: "de productielijn" },
+  { id: "zorg", label: "Zorg & welzijn", emoji: "🩺", noun: "het zorgproces" },
+  { id: "onderwijs", label: "Onderwijs & training", emoji: "🎓", noun: "het lesprogramma" },
+  { id: "bouw", label: "Bouw & installatie", emoji: "🏗️", noun: "het bouwproject" },
+  { id: "logistiek", label: "Logistiek", emoji: "🚚", noun: "het magazijn" },
+  { id: "retail", label: "Retail & food", emoji: "🛍️", noun: "de winkelervaring" },
+  { id: "diensten", label: "Zakelijke diensten", emoji: "💼", noun: "het klantproces" },
 ];
 
 export const challenges = [
@@ -71,7 +71,7 @@ export const labs: Lab[] = [
     hotspots: [
       { id: "cobot", yaw: -55, pitch: -8, title: "Collaboratieve robotarm", tech: "Robotica",
         what: "Een cobot die veilig naast mensen werkt en binnen een uur een nieuwe taak leert.",
-        apply: (a, n) => `In het ${n} van ${who(a)} kan een cobot repetitieve handelingen rond ${prod(a)} overnemen, zodat medewerkers zich richten op vakmanschap.`,
+        apply: (a, n) => `In ${n} van ${who(a)} kan een cobot repetitieve handelingen rond ${prod(a)} overnemen, zodat medewerkers zich richten op vakmanschap.`,
         example: "Fictief: een meubelmaker liet een cobot schuren en won 12 uur per week." },
       { id: "vision", yaw: 50, pitch: -6, title: "Robot met camera-vision", tech: "Robotica + AI",
         what: "Camera's laten de robot onderdelen herkennen en kwaliteit controleren.",
@@ -89,7 +89,7 @@ export const labs: Lab[] = [
     hotspots: [
       { id: "vrtrain", yaw: 0, pitch: 0, title: "VR-trainingsruimte", tech: "Virtual Reality",
         what: "Oefen gevaarlijke of dure situaties veilig en eindeloos herhaalbaar.",
-        apply: (a, n) => `Nieuwe collega's van ${who(a)} oefenen het ${n} in VR voordat ze de echte werkvloer op gaan.`,
+        apply: (a, n) => `Nieuwe collega's van ${who(a)} oefenen ${n} in VR voordat ze de echte werkvloer op gaan.`,
         example: "Fictief: een installateur verkortte onboarding van 6 naar 3 weken." },
       { id: "ar", yaw: -70, pitch: -4, title: "AR-instructies", tech: "Augmented Reality",
         what: "Digitale instructies verschijnen precies op de plek waar je werkt.",
@@ -125,7 +125,7 @@ export const labs: Lab[] = [
     hotspots: [
       { id: "twin", yaw: 0, pitch: 4, title: "Digital twin-wand", tech: "Digital twins",
         what: "Een live digitale kopie van een fabriek, gebouw of proces.",
-        apply: (a, n) => `Simuleer veranderingen in het ${n} van ${who(a)} digitaal voordat je één euro investeert.`,
+        apply: (a, n) => `Simuleer veranderingen in ${n} van ${who(a)} digitaal voordat je één euro investeert.`,
         example: "Fictief: een logistiek centrum testte 40 layouts virtueel." },
       { id: "ai", yaw: 62, pitch: 2, title: "AI-inzichten", tech: "Artificial Intelligence",
         what: "Voorspellend onderhoud, anomaliedetectie en slimme planning.",
@@ -139,7 +139,7 @@ export const labs: Lab[] = [
   },
 ];
 
-export const sectorNoun = (id: string) => sectors.find((s) => s.id === id)?.noun ?? "proces";
+export const sectorNoun = (id: string) => sectors.find((s) => s.id === id)?.noun ?? "het proces";
 export const sectorLabel = (id: string) => sectors.find((s) => s.id === id)?.label ?? id;
 export const challengeLabel = (id: string) => challenges.find((c) => c.id === id)?.label ?? id;
 
