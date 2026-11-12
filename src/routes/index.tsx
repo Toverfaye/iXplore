@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
   type Answers, type LabId, emptyAnswers, sectors, challenges, techs, labs,
   buildRoute, sectorNoun, sectorLabel, challengeLabel,
@@ -67,7 +68,7 @@ function Experience() {
           </label>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {sectors.map((x) => (
-              <Choice key={x.id} active={s.answers.sector === x.id} onClick={() => setA({ sector: x.id })} emoji={x.emoji} label={x.label} />
+              <Choice key={x.id} active={s.answers.sector === x.id} onClick={() => setA({ sector: x.id })} icon={x.icon} label={x.label} />
             ))}
           </div>
         </QuestionShell>
@@ -96,7 +97,7 @@ function Experience() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {techs.map((t) => {
               const on = s.answers.techs.includes(t.id);
-              return <Choice key={t.id} active={on} emoji={t.emoji} label={t.label}
+              return <Choice key={t.id} active={on} icon={t.icon} label={t.label}
                 onClick={() => setA({ techs: on ? s.answers.techs.filter((x) => x !== t.id) : [...s.answers.techs, t.id] })} />;
             })}
           </div>
