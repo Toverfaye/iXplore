@@ -55,7 +55,7 @@ export function Viewer360({ lab, activeId, visited, onHotspot }: Props) {
         const seen = visited.includes(`${lab.id}:${h.id}`);
         const fill = on ? "#F4E82B" : seen ? "#40B9E8" : lab.hex === "#F4E82B" ? "#60318F" : lab.hex;
         const txt = on || fill === "#40B9E8" ? "#2b1340" : "#FFFFFF";
-        return `<a-entity data-hid="${h.id}" position="${place(h.yaw, h.pitch)}" rotation="${h.pitch} ${-h.yaw} 0">
+        return `<a-entity data-hid="${h.id}" position="${place(h.yaw, h.pitch)}" rotation="${-h.pitch} ${-h.yaw} 0">
           <a-ring class="ix-hot" data-hid="${h.id}" radius-inner="0.34" radius-outer="0.42" color="#FFFFFF" material="shader: flat; opacity: 0.9"
             animation="property: scale; from: 1 1 1; to: 1.25 1.25 1.25; dir: alternate; loop: true; dur: 900; easing: easeInOutSine"></a-ring>
           <a-circle class="ix-hot" data-hid="${h.id}" radius="0.3" color="${fill}" material="shader: flat"
