@@ -1,4 +1,7 @@
 // Fictieve voorbeeldcontent — eenvoudig te vervangen door echte iXperium-labs en beelden.
+import type { LucideIcon } from "lucide-react";
+import { Armchair, Bot, BrainCircuit, Building2, Cog, Cpu, FlaskConical, Headset, Layers, Package, Printer, Smartphone, Stethoscope, UtensilsCrossed } from "lucide-react";
+
 export type TechId = "robotica" | "ai" | "vr" | "ar" | "3dprint" | "twin";
 export type LabId = "robotics" | "xr" | "maker" | "data";
 
@@ -14,14 +17,14 @@ export const emptyAnswers: Answers = { company: "", sector: "", products: "", ch
 
 // Doelgroep: uitsluitend bedrijven in de maakindustrie.
 export const sectors = [
-  { id: "metaal", label: "Metaal & machinebouw", emoji: "⚙️", noun: "de werkplaats" },
-  { id: "kunststof", label: "Kunststof & rubber", emoji: "🧪", noun: "de spuitgietafdeling" },
-  { id: "hout", label: "Hout & meubels", emoji: "🪑", noun: "de meubelmakerij" },
-  { id: "food", label: "Voedingsmiddelen", emoji: "🥫", noun: "de productielijn" },
-  { id: "elektronica", label: "Elektronica & hightech", emoji: "🔌", noun: "de assemblagelijn" },
-  { id: "medisch", label: "Medische hulpmiddelen", emoji: "🩺", noun: "de cleanroom" },
-  { id: "verpakking", label: "Papier & verpakking", emoji: "📦", noun: "de verpakkingslijn" },
-  { id: "bouwmat", label: "Bouwmaterialen & installaties", emoji: "🏗️", noun: "de prefab-fabriek" },
+  { id: "metaal", label: "Metaal & machinebouw", icon: Cog, noun: "de werkplaats" },
+  { id: "kunststof", label: "Kunststof & rubber", icon: FlaskConical, noun: "de spuitgietafdeling" },
+  { id: "hout", label: "Hout & meubels", icon: Armchair, noun: "de meubelmakerij" },
+  { id: "food", label: "Voedingsmiddelen", icon: UtensilsCrossed, noun: "de productielijn" },
+  { id: "elektronica", label: "Elektronica & hightech", icon: Cpu, noun: "de assemblagelijn" },
+  { id: "medisch", label: "Medische hulpmiddelen", icon: Stethoscope, noun: "de cleanroom" },
+  { id: "verpakking", label: "Papier & verpakking", icon: Package, noun: "de verpakkingslijn" },
+  { id: "bouwmat", label: "Bouwmaterialen & installaties", icon: Building2, noun: "de prefab-fabriek" },
 ]
 
 export const challenges = [
@@ -33,13 +36,13 @@ export const challenges = [
   { id: "duurzaam", label: "Duurzaamheid", desc: "Materiaal en energie besparen", labs: ["data", "maker"] as LabId[] },
 ];
 
-export const techs: { id: TechId; label: string; emoji: string; lab: LabId }[] = [
-  { id: "robotica", label: "Robotica", emoji: "🤖", lab: "robotics" },
-  { id: "ai", label: "AI", emoji: "🧠", lab: "data" },
-  { id: "vr", label: "Virtual Reality", emoji: "🥽", lab: "xr" },
-  { id: "ar", label: "Augmented Reality", emoji: "📱", lab: "xr" },
-  { id: "3dprint", label: "3D-printen", emoji: "🖨️", lab: "maker" },
-  { id: "twin", label: "Digital twins", emoji: "🪞", lab: "data" },
+export const techs: { id: TechId; label: string; icon: LucideIcon; lab: LabId }[] = [
+  { id: "robotica", label: "Robotica", icon: Bot, lab: "robotics" },
+  { id: "ai", label: "AI", icon: BrainCircuit, lab: "data" },
+  { id: "vr", label: "Virtual Reality", icon: Headset, lab: "xr" },
+  { id: "ar", label: "Augmented Reality", icon: Smartphone, lab: "xr" },
+  { id: "3dprint", label: "3D-printen", icon: Printer, lab: "maker" },
+  { id: "twin", label: "Digital twins", icon: Layers, lab: "data" },
 ];
 
 export interface Hotspot {
