@@ -12,15 +12,17 @@ export interface Answers {
 
 export const emptyAnswers: Answers = { company: "", sector: "", products: "", challenge: "", techs: [] };
 
+// Doelgroep: uitsluitend bedrijven in de maakindustrie.
 export const sectors = [
-  { id: "maak", label: "Maakindustrie", emoji: "🏭", noun: "de productielijn" },
-  { id: "zorg", label: "Zorg & welzijn", emoji: "🩺", noun: "het zorgproces" },
-  { id: "onderwijs", label: "Onderwijs & training", emoji: "🎓", noun: "het lesprogramma" },
-  { id: "bouw", label: "Bouw & installatie", emoji: "🏗️", noun: "het bouwproject" },
-  { id: "logistiek", label: "Logistiek", emoji: "🚚", noun: "het magazijn" },
-  { id: "retail", label: "Retail & food", emoji: "🛍️", noun: "de winkelervaring" },
-  { id: "diensten", label: "Zakelijke diensten", emoji: "💼", noun: "het klantproces" },
-];
+  { id: "metaal", label: "Metaal & machinebouw", emoji: "⚙️", noun: "de werkplaats" },
+  { id: "kunststof", label: "Kunststof & rubber", emoji: "🧪", noun: "de spuitgietafdeling" },
+  { id: "hout", label: "Hout & meubels", emoji: "🪑", noun: "de meubelmakerij" },
+  { id: "food", label: "Voedingsmiddelen", emoji: "🥫", noun: "de productielijn" },
+  { id: "elektronica", label: "Elektronica & hightech", emoji: "🔌", noun: "de assemblagelijn" },
+  { id: "medisch", label: "Medische hulpmiddelen", emoji: "🩺", noun: "de cleanroom" },
+  { id: "verpakking", label: "Papier & verpakking", emoji: "📦", noun: "de verpakkingslijn" },
+  { id: "bouwmat", label: "Bouwmaterialen & installaties", emoji: "🏗️", noun: "de prefab-fabriek" },
+]
 
 export const challenges = [
   { id: "personeel", label: "Personeelstekort", desc: "Meer doen met dezelfde mensen", labs: ["robotics", "data"] as LabId[] },
