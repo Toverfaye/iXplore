@@ -257,67 +257,178 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
 }
 
 /* ---------- Tour ---------- */
+type TourStop = { lab: LabId; kind: "intro" | "spot" | "outro"; hid?: string };
+
 function Tour({ state, setLab, onVisit, onSave, onFinish }: {
   state: State; setLab: (l: LabId) => void; onVisit: (k: string) => void; onSave: (k: string) => void; onFinish: () => void;
 }) {
   const route = useMemo(() => buildRoute(state.answers), [state.answers]);
+  const stops = useMemo<TourStop[]>(() => route.flatMap(({ lab: l }) => [
+    { lab: l.id, kind: "intro" as const },
+    ...l.hotspots.map((h) => ({ lab: l.id, kind: "spot" as const, hid: h.id })),
+    { lab: l.id, kind: "outro" as const },
+  ]), [route]);
+  const [guided, setGuided] = useState(true);
+  const [auto, setAuto] = useState(false);
+  const [pos, setPos] = useState(() => Math.max(0, stops.findIndex((x) => x.lab === state.lab)));
   const lab = labs.find((l) => l.id === state.lab)!;
   const [active, setActive] = useState<string | null>(null);
-  useEffect(() => setActive(null), [state.lab]);
+  const [focus, setFocus] = useState<{ yaw: number; pitch: number } | null>(null);
   const hot = lab.hotspots.find((h) => h.id === active);
-  const open = (id: string) => { setActive(id); onVisit(`${lab.id}:${id}`); };
   const total = labs.reduce((n, l) => n + l.hotspots.length, 0);
   const noun = sectorNoun(state.answers.sector);
+  const stop = stops[pos];
+  const routeIdx = route.findIndex((r) => r.lab.id === lab.id);
+  const reasons = route[routeIdx]?.reasons ?? [];
+  const nextLab = route[routeIdx + 1]?.lab;
+
+  const open = (id: string) => {
+    const h = lab.hotspots.find((x) => x.id === id);
+    setActive(id); onVisit(`${lab.id}:${id}`);
+    if (h) setFocus({ yaw: h.yaw, pitch: h.pitch });
+    if (guided) { const i = stops.findIndex((x) => x.lab === lab.id && x.hid === id); if (i >= 0) setPos(i); }
+  };
+
+  // Gids-modus: elke stop stuurt camera, lab en info-kaart aan
+  useEffect(() => {
+    if (!guided || !stop) return;
+    if (stop.lab !== state.lab) setLab(stop.lab);
+    const l = labs.find((x) => x.id === stop.lab)!;
+    if (stop.kind === "spot") {
+      const h = l.hotspots.find((x) => x.id === stop.hid)!;
+      setActive(h.id); onVisit(`${l.id}:${h.id}`); setFocus({ yaw: h.yaw, pitch: h.pitch });
+    } else {
+      setActive(null); setFocus({ yaw: stop.kind === "intro" ? -30 : 30, pitch: 0 });
+    }
+  }, [pos, guided]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!guided || !auto) return;
+    if (pos >= stops.length - 1) { setAuto(false); return; }
+    const t = setTimeout(() => setPos((p) => p + 1), stop?.kind === "spot" ? 9000 : 6000);
+    return () => clearTimeout(t);
+  }, [auto, guided, pos, stops.length, stop?.kind]);
+
+  const go = (d: number) => { setAuto(false); setPos((p) => Math.min(stops.length - 1, Math.max(0, p + d))); };
+  const jumpLab = (id: LabId) => {
+    setActive(null);
+    if (guided) setPos(stops.findIndex((x) => x.lab === id && x.kind === "intro"));
+    else setLab(id);
+  };
+
+  const spotNum = stop?.kind === "spot" ? lab.hotspots.findIndex((h) => h.id === stop.hid) + 1 : 0;
 
   return (
     <main className="flex h-[calc(100dvh-62px)] flex-col">
-      <div className="flex gap-2 overflow-x-auto border-b border-border bg-card px-4 py-2">
+      <div className="flex items-center gap-2 overflow-x-auto border-b border-border bg-card px-4 py-2">
         {route.map(({ lab: l }, i) => {
           const seen = l.hotspots.filter((h) => state.visited.includes(`${l.id}:${h.id}`)).length;
           return (
-            <button key={l.id} onClick={() => setLab(l.id)}
+            <button key={l.id} onClick={() => jumpLab(l.id)}
               className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${l.id === lab.id ? "border-foreground " + BG[l.color] : "border-border hover:border-foreground"}`}>
               <span className="font-display">{i + 1}.</span> {l.name}
               <span className="rounded-full bg-background/70 px-2 text-xs text-foreground">{seen}/{l.hotspots.length}</span>
             </button>
           );
         })}
-        <button onClick={onFinish} className="ml-auto shrink-0 rounded-full bg-primary px-5 py-2 font-display text-primary-foreground">Afronden →</button>
+        <div className="ml-auto flex shrink-0 rounded-full border-2 border-foreground p-0.5 text-sm font-bold">
+          <button onClick={() => setGuided(true)} className={`rounded-full px-3 py-1.5 ${guided ? "bg-primary text-primary-foreground" : ""}`}>Rondleiding</button>
+          <button onClick={() => { setGuided(false); setAuto(false); }} className={`rounded-full px-3 py-1.5 ${!guided ? "bg-primary text-primary-foreground" : ""}`}>Vrij verkennen</button>
+        </div>
+        <button onClick={onFinish} className="shrink-0 rounded-full bg-primary px-5 py-2 font-display text-primary-foreground">Afronden →</button>
       </div>
 
       <div className="relative flex-1">
-        <Viewer360 lab={lab} activeId={active} visited={state.visited} onHotspot={open} />
+        <Viewer360 lab={lab} activeId={active} visited={state.visited} onHotspot={open} focus={focus} />
 
-        <div className="pointer-events-none absolute left-4 top-4 max-w-sm">
-          <div className={`pointer-events-auto rounded-3xl p-5 shadow-soft ${BG[lab.color]}`}>
-            <h2 className="text-3xl font-bold leading-none">{lab.name}</h2>
-            <p className="mt-1 opacity-90">{lab.tagline}</p>
-            <p className="mt-3 text-sm opacity-80">Sleep om rond te kijken · klik op de genummerde punten</p>
+        {guided && (
+          <div className="absolute inset-x-0 top-0 h-1.5 bg-background/30">
+            <div className="h-full bg-secondary transition-all duration-700" style={{ width: `${((pos + 1) / stops.length) * 100}%` }} />
           </div>
-          <div className="pointer-events-auto mt-3 flex flex-wrap gap-2">
-            {lab.hotspots.map((h, i) => (
-              <button key={h.id} onClick={() => open(h.id)}
-                className={`rounded-full border-2 border-foreground px-3 py-1 text-sm font-bold ${active === h.id ? "bg-secondary" : state.visited.includes(`${lab.id}:${h.id}`) ? "bg-accent" : "bg-card"}`}>
-                {i + 1}. {h.title}
-              </button>
-            ))}
+        )}
+
+        {(!guided || stop?.kind !== "spot") && (
+          <div className="pointer-events-none absolute left-4 top-5 max-w-sm">
+            {!guided && (
+              <>
+                <div className={`pointer-events-auto rounded-3xl p-5 shadow-soft ${BG[lab.color]}`}>
+                  <h2 className="text-3xl font-bold leading-none">{lab.name}</h2>
+                  <p className="mt-1 opacity-90">{lab.tagline}</p>
+                  <p className="mt-3 text-sm opacity-80">Sleep om rond te kijken · klik op de genummerde punten</p>
+                </div>
+                <div className="pointer-events-auto mt-3 flex flex-wrap gap-2">
+                  {lab.hotspots.map((h, i) => (
+                    <button key={h.id} onClick={() => open(h.id)}
+                      className={`rounded-full border-2 border-foreground px-3 py-1 text-sm font-bold ${active === h.id ? "bg-secondary" : state.visited.includes(`${lab.id}:${h.id}`) ? "bg-accent" : "bg-card"}`}>
+                      {i + 1}. {h.title}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-        </div>
+        )}
+
+        {guided && stop && stop.kind !== "spot" && (
+          <div key={pos} className="absolute inset-0 grid animate-rise place-items-center p-4">
+            <div className={`max-w-lg rounded-[2rem] border-2 border-foreground p-8 text-center shadow-pop ${BG[lab.color]}`}>
+              {stop.kind === "intro" ? (
+                <>
+                  <p className="font-display text-sm font-bold uppercase tracking-widest opacity-80">Stop {routeIdx + 1} van {route.length} · jouw route</p>
+                  <h2 className="mt-2 text-4xl font-bold leading-tight">Welkom in het {lab.name}</h2>
+                  <p className="mt-2 text-lg opacity-90">{lab.tagline}</p>
+                  <ul className="mt-4 space-y-1 text-sm font-semibold">
+                    {reasons.map((r) => <li key={r}>✓ {r}</li>)}
+                  </ul>
+                  <p className="mt-4 text-sm opacity-80">Je gids laat je {lab.hotspots.length} plekken zien die relevant zijn voor {state.answers.company || "jouw bedrijf"}.</p>
+                </>
+              ) : (
+                <>
+                  <p className="font-display text-sm font-bold uppercase tracking-widest opacity-80">{lab.name} afgerond</p>
+                  <h2 className="mt-2 text-3xl font-bold leading-tight">
+                    {nextLab ? `Loop mee naar het ${nextLab.name}` : "Je hebt de hele rondleiding gezien!"}
+                  </h2>
+                  <p className="mt-3 opacity-90">
+                    {lab.hotspots.filter((h) => state.saved.includes(`${lab.id}:${h.id}`)).length} van {lab.hotspots.length} toepassingen bewaard in je overzicht.
+                  </p>
+                  {!nextLab && (
+                    <button onClick={onFinish} className="mt-5 rounded-full bg-primary px-6 py-3 font-display text-lg text-primary-foreground">Bekijk mijn overzicht →</button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-card px-4 py-2 text-sm font-bold shadow-soft">
           {state.visited.length}/{total} toepassingen ontdekt
         </div>
 
+        {guided && (
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-foreground bg-card p-1.5 shadow-pop">
+            <button onClick={() => go(-1)} disabled={pos === 0} className="rounded-full px-4 py-2 font-bold hover:bg-muted disabled:opacity-40">← Vorige</button>
+            <button onClick={() => setAuto((v) => !v)} className="rounded-full bg-secondary px-4 py-2 font-bold" aria-label={auto ? "Pauzeer" : "Automatisch afspelen"}>
+              {auto ? "❚❚ Pauze" : "▶ Auto"}
+            </button>
+            <span className="hidden px-2 text-sm font-semibold text-muted-foreground sm:inline">{pos + 1}/{stops.length}</span>
+            <button onClick={() => go(1)} disabled={pos === stops.length - 1} className="rounded-full bg-primary px-5 py-2 font-display text-primary-foreground disabled:opacity-40">
+              {stop?.kind === "outro" && nextLab ? "Naar volgend lab →" : "Volgende →"}
+            </button>
+          </div>
+        )}
+
         {hot && (
-          <aside key={hot.id} className="absolute inset-x-3 bottom-3 max-h-[70%] animate-rise overflow-y-auto rounded-[2rem] border-2 border-foreground bg-card p-6 shadow-pop sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto sm:w-[26rem]">
+          <aside key={hot.id} className="absolute inset-x-3 bottom-20 max-h-[60%] animate-rise overflow-y-auto rounded-[2rem] border-2 border-foreground bg-card p-6 shadow-pop sm:inset-x-auto sm:right-4 sm:top-5 sm:bottom-auto sm:w-[26rem]">
             <div className="flex items-start justify-between gap-3">
-              <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold uppercase tracking-wide">{hot.tech}</span>
-              <button onClick={() => setActive(null)} aria-label="Sluiten" className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted">✕</button>
+              <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold uppercase tracking-wide">
+                {guided && spotNum ? `Plek ${spotNum}/${lab.hotspots.length} · ` : ""}{hot.tech}
+              </span>
+              {!guided && <button onClick={() => setActive(null)} aria-label="Sluiten" className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted">✕</button>}
             </div>
             <h3 className="mt-3 text-3xl font-bold leading-tight">{hot.title}</h3>
             <p className="mt-2 text-muted-foreground">{hot.what}</p>
             <div className="mt-5 rounded-3xl bg-secondary p-5">
-              <p className="font-display text-sm font-semibold uppercase">Wat kan {state.answers.company} hiermee?</p>
+              <p className="font-display text-sm font-semibold uppercase">Wat kan {state.answers.company || "jouw bedrijf"} hiermee?</p>
               <p className="mt-2 text-lg font-semibold leading-snug">{hot.apply(state.answers, noun)}</p>
             </div>
             <p className="mt-4 rounded-2xl border-2 border-dashed border-border p-4 text-sm">💡 {hot.example}</p>

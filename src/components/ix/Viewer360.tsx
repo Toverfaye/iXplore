@@ -6,6 +6,8 @@ interface Props {
   activeId: string | null;
   visited: string[];
   onHotspot: (id: string) => void;
+  /** Camera draait vloeiend naar dit punt (graden). */
+  focus?: { yaw: number; pitch: number } | null;
 }
 
 const R = 5;
@@ -15,7 +17,8 @@ function place(yaw: number, pitch: number) {
 }
 
 /** A-Frame 360°-viewer. A-Frame wordt pas in de browser geladen (niet tijdens SSR). */
-export function Viewer360({ lab, activeId, visited, onHotspot }: Props) {
+export function Viewer360({ lab, activeId, visited, onHotspot, focus }: Props) {
+  const [fade, setFade] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const cb = useRef(onHotspot);
@@ -45,6 +48,35 @@ export function Viewer360({ lab, activeId, visited, onHotspot }: Props) {
     };
   }, []);
 
+  // Vloeiend draaien van de camera naar een focuspunt (gids-modus)
+  useEffect(() => {
+    if (!ready || !focus || !host.current) return;
+    const cam = host.current.querySelector("[camera]") as any;
+    const lc = cam?.components?.["look-controls"];
+    if (!lc?.yawObject) return;
+    const ty = (-focus.yaw * Math.PI) / 180, tp = (focus.pitch * Math.PI) / 180;
+    const sy = lc.yawObject.rotation.y, sp = lc.pitchObject.rotation.x;
+    let dy = ty - sy; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    const t0 = performance.now(), dur = 1400;
+    let raf = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      lc.yawObject.rotation.y = sy + dy * e;
+      lc.pitchObject.rotation.x = sp + (tp - sp) * e;
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [ready, focus?.yaw, focus?.pitch, lab.id]);
+
+  // Overgang bij wisselen van lab
+  useEffect(() => {
+    if (!ready) return;
+    setFade(true);
+    const t = setTimeout(() => setFade(false), 700);
+    return () => clearTimeout(t);
+  }, [lab.id, ready]);
+
   useEffect(() => {
     if (!ready || !host.current) return;
     host.current.querySelector("#ix-sky")?.setAttribute("src", lab.pano);
@@ -72,6 +104,7 @@ export function Viewer360({ lab, activeId, visited, onHotspot }: Props) {
   return (
     <div className="relative h-full w-full overflow-hidden bg-ix-purple-deep" data-scene-ready={ready ? "" : undefined}>
       <div ref={host} className="absolute inset-0 [&_a-scene]:h-full [&_a-scene]:w-full" />
+      <div className={`pointer-events-none absolute inset-0 bg-ix-purple-deep transition-opacity duration-700 ${fade ? "opacity-100" : "opacity-0"}`} />
       {!ready && (
         <div className="absolute inset-0 grid place-items-center font-display text-2xl text-primary-foreground">
           360° omgeving laden…
