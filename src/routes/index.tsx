@@ -2,10 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  type Answers, type LabId, emptyAnswers, sectors, challenges, techs, labs,
-  buildRoute, sectorNoun, sectorLabel, challengeLabel,
+  type Answers, type LabId, emptyAnswers, techs, labs,
+  buildRoute, sectorNoun,
 } from "@/lib/experience";
 import { Viewer360 } from "@/components/ix/Viewer360";
+import logo from "@/assets/ixperium-smart-industry-logo.png.asset.json";
+import etalage from "@/assets/ixperium-etalage-pano.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -61,43 +63,33 @@ function Experience() {
     <div className="min-h-screen bg-background text-foreground">
       <Header idx={idx} step={s.step} onJump={(st) => STEPS.indexOf(st) <= idx || s.answers.sector ? go(st) : null} onRestart={restart} />
       {s.step === "activiteit" && (
-        <QuestionShell n={1} title="Wat doet jouw bedrijf?" sub="iXplore is gemaakt voor de maakindustrie. In welke tak zit jullie bedrijf?" onBack={back} onNext={next} canNext={!!s.answers.sector && !!s.answers.company.trim()}>
+        <QuestionShell n={1} title="Wat doet jouw bedrijf?" sub="Vertel in je eigen woorden wat jullie bedrijf doet." onBack={back} onNext={next} canNext={!!s.answers.sector.trim() && !!s.answers.company.trim()}>
           <label className="mb-6 block">
             <span className="mb-2 block font-display text-lg">Bedrijfsnaam</span>
-            <input className="w-full rounded-2xl border-2 border-foreground bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" placeholder="Bijv. Bakkerij Jansen" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
+            <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
           </label>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {sectors.map((x) => (
-              <Choice key={x.id} active={s.answers.sector === x.id} onClick={() => setA({ sector: x.id })} icon={x.icon} label={x.label} />
-            ))}
-          </div>
+          <label className="block">
+            <span className="mb-2 block font-display text-lg">Wat doet jullie bedrijf?</span>
+            <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.sector} onChange={(e) => setA({ sector: e.target.value })} />
+          </label>
         </QuestionShell>
       )}
       {s.step === "producten" && (
-        <QuestionShell n={2} title="Wat maken of ontwikkelen jullie?" sub="Kort en concreet: we gebruiken dit in elk lab." onBack={back} onNext={next} canNext={s.answers.products.trim().length > 1}>
-          <textarea rows={4} className="w-full rounded-2xl border-2 border-foreground bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" placeholder="Bijv. maatwerk keukens, kunststof onderdelen, verpakte maaltijden…" value={s.answers.products} onChange={(e) => setA({ products: e.target.value })} />
-          <div className="mt-4 flex flex-wrap gap-2">
-            {["maatwerk meubels", "medische hulpmiddelen", "kunststof onderdelen", "machineonderdelen", "voedingsmiddelen"].map((t) => (
-              <button key={t} onClick={() => setA({ products: t })} className="rounded-full bg-muted px-4 py-2 text-sm font-semibold hover:bg-secondary">+ {t}</button>
-            ))}
-          </div>
+        <QuestionShell n={2} title="Wat maken of ontwikkelen jullie?" sub="Beschrijf kort wat jullie maken of ontwikkelen." onBack={back} onNext={next} canNext={s.answers.products.trim().length > 1}>
+          <input aria-label="Producten" className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.products} onChange={(e) => setA({ products: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "uitdaging" && (
-        <QuestionShell n={3} title="Welke uitdaging of kans pak je aan?" sub="Kies wat nu het meest speelt." onBack={back} onNext={next} canNext={!!s.answers.challenge}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {challenges.map((c) => (
-              <Choice key={c.id} active={s.answers.challenge === c.id} onClick={() => setA({ challenge: c.id })} label={c.label} desc={c.desc} />
-            ))}
-          </div>
+        <QuestionShell n={3} title="Welke uitdaging of kans pak je aan?" sub="Typ welke uitdaging, vraag of kans jullie willen aanpakken." onBack={back} onNext={next} canNext={s.answers.challenge.trim().length > 1}>
+          <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" aria-label="Uitdaging of kans" value={s.answers.challenge} onChange={(e) => setA({ challenge: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "technologie" && (
-        <QuestionShell n={4} title="Welke technologie trekt je?" sub="Optioneel — kies er zoveel als je wilt, of sla over." onBack={back} onNext={next} canNext nextLabel={s.answers.techs.length ? "Maak mijn route" : "Overslaan"}>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <QuestionShell n={4} title="Welke technologie trekt je aan?" sub="Optioneel — kies er zoveel als je wilt, of sla over. Onder elke technologie lees je kort wat het is en waarvoor je het gebruikt." onBack={back} onNext={next} canNext nextLabel={s.answers.techs.length ? "Maak mijn route" : "Overslaan"}>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {techs.map((t) => {
               const on = s.answers.techs.includes(t.id);
-              return <Choice key={t.id} active={on} icon={t.icon} label={t.label}
+              return <Choice key={t.id} active={on} icon={t.icon} label={t.label} desc={t.desc}
                 onClick={() => setA({ techs: on ? s.answers.techs.filter((x) => x !== t.id) : [...s.answers.techs, t.id] })} />;
             })}
           </div>
@@ -123,7 +115,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
       <div className="absolute -bottom-32 -left-20 h-[28rem] w-[28rem] rounded-full bg-ix-cyan" />
       <div className="absolute bottom-24 right-[18%] h-40 w-40 rotate-12 rounded-[2.5rem] bg-ix-pink animate-float [animation-delay:1.5s]" />
       <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-6 py-8">
-        <Logo light />
+        <Logo className="h-10 sm:h-12" />
         <div className="max-w-3xl animate-rise py-16">
           <p className="mb-4 inline-block rounded-full bg-ix-yellow px-4 py-1 font-display text-ix-purple-deep">iXplore · 360° innovatiereis</p>
           <h1 className="text-5xl font-bold leading-[0.95] sm:text-7xl lg:text-8xl">
@@ -137,39 +129,35 @@ function Welcome({ onStart }: { onStart: () => void }) {
             Start mijn ontdekking →
           </button>
         </div>
-        <p className="text-sm opacity-75">iXperium – Centre of Expertise · ± 6 minuten · werkt met muis, touch en VR-bril</p>
+        <p className="relative z-10 text-sm opacity-90">iXperium – Centre of Expertise · ± 6 minuten · werkt met muis, touch en VR-bril</p>
       </div>
     </main>
   );
 }
 
-function Logo({ light }: { light?: boolean }) {
-  return (
-    <div className={`font-display text-3xl font-bold tracking-tight ${light ? "text-primary-foreground" : "text-primary"}`}>
-      i<span className="text-ix-cyan">X</span>perium
-    </div>
-  );
+function Logo({ className = "h-9" }: { light?: boolean; className?: string }) {
+  return <img src={logo.url} alt="iXperium Smart Industry" className={`w-auto ${className}`} />;
 }
 
 /* ---------- Header & progress ---------- */
 function Header({ idx, step, onJump, onRestart }: { idx: number; step: Step; onJump: (s: Step) => void; onRestart: () => void }) {
   const pct = (idx / (STEPS.length - 1)) * 100;
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-30 bg-primary text-primary-foreground">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-        <Logo />
+        <Logo className="h-7 shrink-0" />
         <nav className="hidden flex-1 justify-center gap-1 md:flex">
           {STEPS.slice(1).map((st, i) => (
             <button key={st} onClick={() => onJump(st)}
-              className={`rounded-full px-3 py-1 text-sm font-semibold transition ${st === step ? "bg-primary text-primary-foreground" : i + 1 < idx ? "text-foreground hover:bg-muted" : "text-muted-foreground"}`}>
+              className={`rounded-full px-3 py-1 text-sm font-semibold transition ${st === step ? "bg-ix-yellow text-ix-purple-deep" : i + 1 < idx ? "hover:bg-primary-foreground/15" : "opacity-60"}`}>
               {LABELS[st]}
             </button>
           ))}
         </nav>
         <span className="ml-auto text-sm font-semibold md:hidden">{LABELS[step]} · {idx}/{STEPS.length - 1}</span>
-        <button onClick={onRestart} className="rounded-full border-2 border-foreground px-4 py-1.5 text-sm font-semibold hover:bg-secondary">↺ Opnieuw</button>
+        <button onClick={onRestart} className="rounded-full border-2 border-primary-foreground px-4 py-1.5 text-sm font-semibold hover:bg-primary-foreground hover:text-primary">↺ Opnieuw</button>
       </div>
-      <div className="h-1.5 bg-muted">
+      <div className="h-1.5 bg-ix-purple-deep">
         <div className="h-full bg-gradient-to-r from-ix-purple via-ix-pink to-ix-cyan transition-all duration-500" style={{ width: `${pct}%` }} />
       </div>
     </header>
@@ -183,7 +171,7 @@ function QuestionShell({ n, title, sub, children, onBack, onNext, canNext, nextL
   return (
     <main className="mx-auto max-w-5xl animate-rise px-6 py-12 sm:py-16">
       <div className="mb-10 flex items-start gap-5">
-        <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-3xl font-display text-3xl font-bold text-ix-purple-deep ${colors[n - 1]}`}>{n}</div>
+        <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-xl font-display text-3xl font-bold text-ix-purple-deep ${colors[n - 1]}`}>{n}</div>
         <div>
           <h1 className="text-4xl font-bold leading-tight sm:text-6xl">{title}</h1>
           <p className="mt-2 text-lg text-muted-foreground">{sub}</p>
@@ -203,17 +191,17 @@ function QuestionShell({ n, title, sub, children, onBack, onNext, canNext, nextL
 function Choice({ active, onClick, icon: Icon, label, desc }: { active: boolean; onClick: () => void; icon?: LucideIcon; label: string; desc?: string }) {
   return (
     <button onClick={onClick} aria-pressed={active}
-      className={`flex items-center gap-4 rounded-3xl border-2 p-5 text-left transition ${active ? "border-foreground bg-secondary shadow-pop -translate-y-0.5" : "border-border bg-card hover:border-foreground"}`}>
+      className={`flex items-start gap-4 rounded-xl border-2 p-5 text-left transition ${active ? "border-primary bg-secondary shadow-pop -translate-y-0.5" : "border-border bg-card hover:border-primary"}`}>
       {Icon && (
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 transition ${active ? "border-foreground bg-primary text-primary-foreground" : "border-border bg-muted text-primary"}`}>
+        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 transition ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted text-primary"}`}>
           <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden />
         </span>
       )}
       <span>
         <span className="block font-display text-xl font-semibold">{label}</span>
-        {desc && <span className="text-sm text-muted-foreground">{desc}</span>}
+        {desc && <span className="mt-1 block text-sm leading-snug text-muted-foreground">{desc}</span>}
       </span>
-      <span className={`ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-foreground ${active ? "bg-primary text-primary-foreground" : ""}`}>{active ? "✓" : ""}</span>
+      <span className={`ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-primary ${active ? "bg-primary text-primary-foreground" : ""}`}>{active ? "✓" : ""}</span>
     </button>
   );
 }
@@ -221,37 +209,60 @@ function Choice({ active, onClick, icon: Icon, label, desc }: { active: boolean;
 /* ---------- Route ---------- */
 const BG: Record<string, string> = { "ix-purple": "bg-ix-purple text-primary-foreground", "ix-pink": "bg-ix-pink text-ix-purple-deep", "ix-yellow": "bg-ix-yellow text-ix-purple-deep", "ix-cyan": "bg-ix-cyan text-ix-purple-deep" };
 
+const PINS = [22, 44, 60, 80]; // horizontale posities (%) van de route-pins op de etalagefoto
+
 function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () => void; onStart: (l: LabId) => void }) {
   const route = useMemo(() => buildRoute(answers), [answers]);
+  const [hover, setHover] = useState(0);
   return (
-    <main className="mx-auto max-w-6xl animate-rise px-6 py-12">
-      <p className="font-display text-lg text-ix-pink">Speciaal voor {answers.company}</p>
-      <h1 className="text-4xl font-bold sm:text-6xl">Jouw ontdekkingsroute</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-        Op basis van {sectorLabel(answers.sector).toLowerCase()}, {answers.products} en jullie uitdaging "{challengeLabel(answers.challenge).toLowerCase()}" raden we deze volgorde aan. Je kunt altijd vrij wisselen.
-      </p>
-      <ol className="mt-10 grid gap-5 md:grid-cols-2">
-        {route.map(({ lab, reasons }, i) => (
-          <li key={lab.id} className={`relative overflow-hidden rounded-[2rem] border-2 border-foreground shadow-pop ${i === 0 ? "md:col-span-2" : ""}`}>
-            <img src={lab.pano} alt="" className={`w-full object-cover ${i === 0 ? "h-56" : "h-36"}`} loading="lazy" width={1920} height={960} />
-            <div className="bg-card p-6">
+    <main className="animate-rise bg-ix-purple-deep text-primary-foreground">
+      <section className="relative">
+        <div className="overflow-x-auto [scrollbar-width:thin]">
+          <div className="relative h-[46vh] min-h-[300px] w-max">
+            <img src={etalage.url} alt="De iXperium-etalage in 360°" className="h-full w-auto max-w-none select-none" draggable={false} width={1920} height={356} />
+            {route.map(({ lab }, i) => (
+              <button key={lab.id} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => onStart(lab.id)}
+                style={{ left: `${PINS[i]}%` }} className="group absolute top-1/2 -translate-x-1/2 -translate-y-1/2" aria-label={`Start in ${lab.name}`}>
+                <span className={`relative grid h-12 w-12 place-items-center rounded-full border-4 border-primary-foreground font-display text-xl font-bold ${BG[lab.color]}`}>
+                  <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-primary-foreground/50" />{i + 1}
+                </span>
+                <span className="mt-2 block whitespace-nowrap rounded-md bg-ix-purple-deep/85 px-2 py-1 text-sm font-semibold">{lab.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ix-purple-deep to-transparent" />
+        <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-ix-yellow px-3 py-1 text-sm font-bold text-ix-purple-deep">360° · sleep of scroll om rond te kijken</span>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 pb-14">
+        <p className="font-display text-lg text-ix-cyan">Speciaal voor {answers.company}</p>
+        <h1 className="text-4xl font-bold sm:text-5xl">Jouw ontdekkingsroute</h1>
+        <p className="mt-3 max-w-2xl opacity-85">
+          Op basis van wat jullie doen ({answers.sector}), wat jullie maken ({answers.products}) en jullie uitdaging "{answers.challenge}" raden we deze volgorde aan. Je kunt in de tour altijd vrij wisselen.
+        </p>
+        <ol className="mt-8 grid gap-4 md:grid-cols-4">
+          {route.map(({ lab, reasons }, i) => (
+            <li key={lab.id} onMouseEnter={() => setHover(i)}
+              className={`flex flex-col rounded-xl border-b-4 bg-primary-foreground/10 p-5 transition ${hover === i ? "border-ix-cyan bg-primary-foreground/15" : "border-transparent"}`}>
               <div className="flex items-center gap-3">
-                <span className={`grid h-10 w-10 place-items-center rounded-full font-display text-xl font-bold ${BG[lab.color]}`}>{i + 1}</span>
-                <h2 className="text-2xl font-bold">{lab.name}</h2>
-                {i === 0 && <span className="ml-auto rounded-full bg-secondary px-3 py-1 text-sm font-bold">Beste match</span>}
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-lg font-bold ${BG[lab.color]}`}>{i + 1}</span>
+                {i === 0 && <span className="rounded-full bg-ix-yellow px-2 py-0.5 text-xs font-bold text-ix-purple-deep">Beste match</span>}
               </div>
-              <p className="mt-2 text-muted-foreground">{lab.tagline}</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {reasons.map((r) => <li key={r} className="rounded-full bg-muted px-3 py-1 text-sm font-semibold">{r}</li>)}
+              <h2 className="mt-3 text-xl font-bold">{lab.name}</h2>
+              <p className="mt-1 text-sm opacity-80">{lab.tagline}</p>
+              <ul className="mt-3 space-y-1 text-sm">
+                {reasons.map((r) => <li key={r}>✓ {r}</li>)}
               </ul>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-10 flex justify-between">
-        <button onClick={onBack} className="rounded-full px-6 py-3 font-semibold hover:bg-muted">← Terug</button>
-        <button onClick={() => onStart(route[0]!.lab.id)} className="rounded-full bg-primary px-8 py-4 font-display text-xl text-primary-foreground shadow-pop hover:-translate-y-0.5">Stap de labs in 🥽</button>
-      </div>
+              <button onClick={() => onStart(lab.id)} className="mt-auto pt-4 text-left text-sm font-bold text-ix-cyan hover:underline">Begin hier ›</button>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-10 flex justify-between">
+          <button onClick={onBack} className="rounded-full px-6 py-3 font-semibold hover:bg-primary-foreground/10">← Terug</button>
+          <button onClick={() => onStart(route[0]!.lab.id)} className="rounded-full bg-ix-yellow px-8 py-4 font-display text-xl font-semibold text-ix-purple-deep hover:-translate-y-0.5">Stap de 360°-tour in →</button>
+        </div>
+      </section>
     </main>
   );
 }
@@ -325,13 +336,13 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
           const seen = l.hotspots.filter((h) => state.visited.includes(`${l.id}:${h.id}`)).length;
           return (
             <button key={l.id} onClick={() => jumpLab(l.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${l.id === lab.id ? "border-foreground " + BG[l.color] : "border-border hover:border-foreground"}`}>
+              className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${l.id === lab.id ? "border-primary " + BG[l.color] : "border-border hover:border-primary"}`}>
               <span className="font-display">{i + 1}.</span> {l.name}
               <span className="rounded-full bg-background/70 px-2 text-xs text-foreground">{seen}/{l.hotspots.length}</span>
             </button>
           );
         })}
-        <div className="ml-auto flex shrink-0 rounded-full border-2 border-foreground p-0.5 text-sm font-bold">
+        <div className="ml-auto flex shrink-0 rounded-full border-2 border-primary p-0.5 text-sm font-bold">
           <button onClick={() => setGuided(true)} className={`rounded-full px-3 py-1.5 ${guided ? "bg-primary text-primary-foreground" : ""}`}>Rondleiding</button>
           <button onClick={() => { setGuided(false); setAuto(false); }} className={`rounded-full px-3 py-1.5 ${!guided ? "bg-primary text-primary-foreground" : ""}`}>Vrij verkennen</button>
         </div>
@@ -348,18 +359,18 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
         )}
 
         {(!guided || stop?.kind !== "spot") && (
-          <div className="pointer-events-none absolute left-4 top-5 max-w-sm">
+          <div className="pointer-events-none absolute left-3 top-4 max-w-xs">
             {!guided && (
               <>
-                <div className={`pointer-events-auto rounded-3xl p-5 shadow-soft ${BG[lab.color]}`}>
-                  <h2 className="text-3xl font-bold leading-none">{lab.name}</h2>
-                  <p className="mt-1 opacity-90">{lab.tagline}</p>
-                  <p className="mt-3 text-sm opacity-80">Sleep om rond te kijken · klik op de genummerde punten</p>
+                <div className={`pointer-events-auto rounded-xl p-3 shadow-soft ${BG[lab.color]}`}>
+                  <h2 className="text-lg font-bold leading-none">{lab.name}</h2>
+                  <p className="mt-1 text-sm opacity-90">{lab.tagline}</p>
+                  <p className="mt-1 text-xs opacity-80">Sleep om rond te kijken · klik op de genummerde punten</p>
                 </div>
                 <div className="pointer-events-auto mt-3 flex flex-wrap gap-2">
                   {lab.hotspots.map((h, i) => (
                     <button key={h.id} onClick={() => open(h.id)}
-                      className={`rounded-full border-2 border-foreground px-3 py-1 text-sm font-bold ${active === h.id ? "bg-secondary" : state.visited.includes(`${lab.id}:${h.id}`) ? "bg-accent" : "bg-card"}`}>
+                      className={`rounded-full px-2.5 py-1 text-xs font-bold shadow-soft ${active === h.id ? "bg-secondary" : state.visited.includes(`${lab.id}:${h.id}`) ? "bg-accent" : "bg-card"}`}>
                       {i + 1}. {h.title}
                     </button>
                   ))}
@@ -370,29 +381,29 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
         )}
 
         {guided && stop && stop.kind !== "spot" && (
-          <div key={pos} className="absolute inset-0 grid animate-rise place-items-center p-4">
-            <div className={`max-w-lg rounded-[2rem] border-2 border-foreground p-8 text-center shadow-pop ${BG[lab.color]}`}>
+          <div key={pos} className="absolute left-3 top-4 max-w-xs animate-rise sm:left-4">
+            <div className={`rounded-xl p-4 shadow-soft ${BG[lab.color]}`}>
               {stop.kind === "intro" ? (
                 <>
-                  <p className="font-display text-sm font-bold uppercase tracking-widest opacity-80">Stop {routeIdx + 1} van {route.length} · jouw route</p>
-                  <h2 className="mt-2 text-4xl font-bold leading-tight">Welkom in het {lab.name}</h2>
-                  <p className="mt-2 text-lg opacity-90">{lab.tagline}</p>
-                  <ul className="mt-4 space-y-1 text-sm font-semibold">
+                  <p className="text-[11px] font-bold uppercase tracking-widest opacity-80">Stop {routeIdx + 1} van {route.length} · jouw route</p>
+                  <h2 className="mt-1 text-xl font-bold leading-tight">Welkom in het {lab.name}</h2>
+                  <p className="mt-1 text-sm opacity-90">{lab.tagline}</p>
+                  <ul className="mt-2 space-y-0.5 text-xs font-semibold">
                     {reasons.map((r) => <li key={r}>✓ {r}</li>)}
                   </ul>
-                  <p className="mt-4 text-sm opacity-80">Je gids laat je {lab.hotspots.length} plekken zien die relevant zijn voor {state.answers.company || "jouw bedrijf"}.</p>
+                  <p className="mt-2 text-xs opacity-80">Je gids laat je {lab.hotspots.length} plekken zien die relevant zijn voor {state.answers.company || "jouw bedrijf"}.</p>
                 </>
               ) : (
                 <>
-                  <p className="font-display text-sm font-bold uppercase tracking-widest opacity-80">{lab.name} afgerond</p>
-                  <h2 className="mt-2 text-3xl font-bold leading-tight">
+                  <p className="text-[11px] font-bold uppercase tracking-widest opacity-80">{lab.name} afgerond</p>
+                  <h2 className="mt-1 text-xl font-bold leading-tight">
                     {nextLab ? `Loop mee naar het ${nextLab.name}` : "Je hebt de hele rondleiding gezien!"}
                   </h2>
-                  <p className="mt-3 opacity-90">
+                  <p className="mt-1 text-sm opacity-90">
                     {lab.hotspots.filter((h) => state.saved.includes(`${lab.id}:${h.id}`)).length} van {lab.hotspots.length} toepassingen bewaard in je overzicht.
                   </p>
                   {!nextLab && (
-                    <button onClick={onFinish} className="mt-5 rounded-full bg-primary px-6 py-3 font-display text-lg text-primary-foreground">Bekijk mijn overzicht →</button>
+                    <button onClick={onFinish} className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Bekijk mijn overzicht →</button>
                   )}
                 </>
               )}
@@ -400,12 +411,12 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
           </div>
         )}
 
-        <div className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-card px-4 py-2 text-sm font-bold shadow-soft">
+        <div className="pointer-events-none absolute bottom-4 left-4 hidden rounded-full bg-card/90 px-3 py-1 text-xs font-bold shadow-soft lg:block">
           {state.visited.length}/{total} toepassingen ontdekt
         </div>
 
         {guided && (
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-foreground bg-card p-1.5 shadow-pop">
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-card/95 p-1 text-sm shadow-soft">
             <button onClick={() => go(-1)} disabled={pos === 0} className="rounded-full px-4 py-2 font-bold hover:bg-muted disabled:opacity-40">← Vorige</button>
             <button onClick={() => setAuto((v) => !v)} className="rounded-full bg-secondary px-4 py-2 font-bold" aria-label={auto ? "Pauzeer" : "Automatisch afspelen"}>
               {auto ? "❚❚ Pauze" : "▶ Auto"}
@@ -418,24 +429,24 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
         )}
 
         {hot && (
-          <aside key={hot.id} className="absolute inset-x-3 bottom-20 max-h-[60%] animate-rise overflow-y-auto rounded-[2rem] border-2 border-foreground bg-card p-6 shadow-pop sm:inset-x-auto sm:right-4 sm:top-5 sm:bottom-auto sm:w-[26rem]">
+          <aside key={hot.id} className="absolute inset-x-3 bottom-20 max-h-[45%] animate-rise overflow-y-auto rounded-xl bg-card/95 p-4 text-sm shadow-soft backdrop-blur sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto sm:max-h-[70%] sm:w-80">
             <div className="flex items-start justify-between gap-3">
-              <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold uppercase tracking-wide">
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide">
                 {guided && spotNum ? `Plek ${spotNum}/${lab.hotspots.length} · ` : ""}{hot.tech}
               </span>
-              {!guided && <button onClick={() => setActive(null)} aria-label="Sluiten" className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted">✕</button>}
+              {!guided && <button onClick={() => setActive(null)} aria-label="Sluiten" className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted">✕</button>}
             </div>
-            <h3 className="mt-3 text-3xl font-bold leading-tight">{hot.title}</h3>
-            <p className="mt-2 text-muted-foreground">{hot.what}</p>
-            <div className="mt-5 rounded-3xl bg-secondary p-5">
-              <p className="font-display text-sm font-semibold uppercase">Wat kan {state.answers.company || "jouw bedrijf"} hiermee?</p>
-              <p className="mt-2 text-lg font-semibold leading-snug">{hot.apply(state.answers, noun)}</p>
+            <h3 className="mt-2 text-lg font-bold leading-tight">{hot.title}</h3>
+            <p className="mt-1 text-muted-foreground">{hot.what}</p>
+            <div className="mt-3 rounded-lg border-l-4 border-ix-cyan bg-muted p-3">
+              <p className="text-[11px] font-bold uppercase">Wat kan {state.answers.company || "jouw bedrijf"} hiermee?</p>
+              <p className="mt-1 font-semibold leading-snug">{hot.apply(state.answers, noun)}</p>
             </div>
-            <p className="mt-4 rounded-2xl border-2 border-dashed border-border p-4 text-sm">💡 {hot.example}</p>
+            <p className="mt-2 text-xs text-muted-foreground">💡 {hot.example}</p>
             {(() => {
               const k = `${lab.id}:${hot.id}`; const on = state.saved.includes(k);
               return (
-                <button onClick={() => onSave(k)} className={`mt-5 w-full rounded-full border-2 border-foreground py-3 font-display text-lg ${on ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
+                <button onClick={() => onSave(k)} className={`mt-3 w-full rounded-full border-2 border-primary py-1.5 text-sm font-bold ${on ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
                   {on ? "★ Bewaard in mijn overzicht" : "☆ Bewaar voor mijn overzicht"}
                 </button>
               );
@@ -479,15 +490,15 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
     </main>
   );
 
-  const field = "w-full rounded-2xl border-2 border-foreground bg-card px-4 py-3 outline-none focus:ring-4 focus:ring-ring";
+  const field = "w-full rounded-2xl border-2 border-primary bg-card px-4 py-3 outline-none focus:ring-4 focus:ring-ring";
   return (
     <main className="mx-auto grid max-w-7xl animate-rise gap-8 px-6 py-12 lg:grid-cols-[1.1fr_1fr]">
       <section>
         <p className="font-display text-lg text-ix-pink">Persoonlijk overzicht</p>
         <h1 className="text-4xl font-bold sm:text-6xl">Dit kan {a.company} met iXperium</h1>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[["Sector", sectorLabel(a.sector)], ["Product", a.products], ["Uitdaging", challengeLabel(a.challenge)], ["Ontdekt", `${state.visited.length} toepassingen`]].map(([k, v], i) => (
-            <div key={k} className={`rounded-3xl p-4 ${["bg-ix-cyan", "bg-ix-yellow", "bg-ix-pink", "bg-muted"][i]} text-ix-purple-deep`}>
+          {[["Bedrijf", a.sector], ["Product", a.products], ["Uitdaging", a.challenge], ["Ontdekt", `${state.visited.length} toepassingen`]].map(([k, v], i) => (
+            <div key={k} className={`rounded-xl p-4 ${["bg-ix-cyan", "bg-ix-yellow", "bg-ix-pink", "bg-muted"][i]} text-ix-purple-deep`}>
               <p className="text-xs font-bold uppercase">{k}</p><p className="mt-1 font-display text-lg leading-tight">{v}</p>
             </div>
           ))}
@@ -498,21 +509,21 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
         ) : (
           <ul className="mt-4 space-y-3">
             {savedItems.map(({ lab, h }) => (
-              <li key={lab.id + h.id} className="rounded-3xl border-2 border-foreground bg-card p-5">
+              <li key={lab.id + h.id} className="rounded-xl border-2 border-primary bg-card p-5">
                 <div className="flex items-center gap-2"><span className={`rounded-full px-3 py-0.5 text-xs font-bold ${BG[lab.color]}`}>{lab.name}</span><span className="font-display text-lg">{h.title}</span></div>
                 <p className="mt-2">{h.apply(a, noun)}</p>
               </li>
             ))}
           </ul>
         )}
-        <div className="mt-8 rounded-3xl bg-primary p-6 text-primary-foreground">
+        <div className="mt-8 rounded-xl bg-primary p-6 text-primary-foreground">
           <p className="font-display text-sm uppercase opacity-80">Aanbevolen eerste stap</p>
           <p className="mt-1 text-2xl font-bold">Een co-creatiesessie in het {top.name}</p>
           <p className="mt-1 opacity-90">Samen met onderzoekers en studenten vertalen we jullie uitdaging naar een concreet experiment.</p>
         </div>
       </section>
 
-      <form onSubmit={submit} noValidate className="h-fit rounded-[2rem] border-2 border-foreground bg-card p-6 shadow-pop sm:p-8">
+      <form onSubmit={submit} noValidate className="h-fit rounded-xl border-2 border-primary bg-card p-6 shadow-pop sm:p-8">
         <h2 className="text-3xl font-bold">Start een samenwerking</h2>
         <p className="mt-1 text-muted-foreground">Je antwoorden en bewaarde kansen sturen we automatisch mee.</p>
         <div className="mt-6 space-y-4">
@@ -528,7 +539,7 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
             <div className="flex flex-wrap gap-2">
               {["Kennismaking op locatie", "Online gesprek", "Co-creatiesessie"].map((f) => (
                 <button type="button" key={f} onClick={() => setForm({ ...form, format: f })}
-                  className={`rounded-full border-2 border-foreground px-4 py-2 text-sm font-semibold ${form.format === f ? "bg-secondary" : ""}`}>{f}</button>
+                  className={`rounded-full border-2 border-primary px-4 py-2 text-sm font-semibold ${form.format === f ? "bg-secondary" : ""}`}>{f}</button>
               ))}
             </div></fieldset>
           <label className="block"><span className="mb-1 block font-semibold">Bericht</span>

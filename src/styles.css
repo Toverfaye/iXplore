@@ -82,13 +82,13 @@
 }
 
 :root {
-  --radius: 1.25rem;
+  --radius: 0.75rem;
   --ix-purple: oklch(0.38 0.14 305);
   --ix-purple-deep: oklch(0.26 0.1 305);
   --ix-cyan: oklch(0.74 0.12 230);
   --ix-yellow: oklch(0.91 0.18 108);
   --ix-pink: oklch(0.67 0.15 345);
-  --ix-cream: oklch(0.975 0.012 95);
+  --ix-cream: oklch(1 0 0);
   --background: var(--ix-cream);
   --foreground: var(--ix-purple-deep);
   --card: oklch(1 0 0);
@@ -99,7 +99,7 @@
   --primary-foreground: oklch(0.99 0 0);
   --secondary: var(--ix-yellow);
   --secondary-foreground: var(--ix-purple-deep);
-  --muted: oklch(0.94 0.02 305);
+  --muted: oklch(0.965 0.012 305);
   --muted-foreground: oklch(0.45 0.06 305);
   --accent: var(--ix-cyan);
   --accent-foreground: var(--ix-purple-deep);
@@ -113,7 +113,7 @@
   --chart-3: var(--ix-yellow);
   --chart-4: var(--ix-pink);
   --chart-5: oklch(0.6 0.1 150);
-  --shadow-pop: 6px 6px 0 0 var(--ix-purple-deep);
+  --shadow-pop: 0 4px 0 0 var(--ix-cyan);
   --shadow-soft: 0 20px 50px -20px color-mix(in oklab, var(--ix-purple) 45%, transparent);
 }
 
@@ -165,6 +165,7 @@
 
 @layer base {
   h1, h2, h3, h4 { font-family: var(--font-display); }
+  h1 { color: inherit; letter-spacing: -0.01em; }
   body { font-family: var(--font-sans); }
 }
 

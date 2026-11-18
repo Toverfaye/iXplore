@@ -27,22 +27,29 @@ export const sectors = [
   { id: "bouwmat", label: "Bouwmaterialen & installaties", icon: Building2, noun: "de prefab-fabriek" },
 ]
 
+// Thema's om een vrij ingetypte uitdaging aan labs te koppelen (op trefwoord).
 export const challenges = [
-  { id: "personeel", label: "Personeelstekort", desc: "Meer doen met dezelfde mensen", labs: ["robotics", "data"] as LabId[] },
-  { id: "opleiden", label: "Opleiden & onboarden", desc: "Sneller en veiliger leren", labs: ["xr", "data"] as LabId[] },
-  { id: "innovatie", label: "Nieuwe producten", desc: "Sneller prototypen en testen", labs: ["maker", "xr"] as LabId[] },
-  { id: "efficientie", label: "Efficiënter werken", desc: "Minder verspilling, meer inzicht", labs: ["data", "robotics"] as LabId[] },
-  { id: "klant", label: "Klantbeleving", desc: "Opvallen en overtuigen", labs: ["xr", "maker"] as LabId[] },
-  { id: "duurzaam", label: "Duurzaamheid", desc: "Materiaal en energie besparen", labs: ["data", "maker"] as LabId[] },
+  { id: "personeel", label: "personeel", words: ["personeel", "mensen", "tekort", "handwerk", "repetitie", "zwaar", "automatiser"], labs: ["robotics", "data"] as LabId[] },
+  { id: "opleiden", label: "opleiden", words: ["opleid", "training", "onboard", "leren", "kennis", "veilig", "instructie"], labs: ["xr", "data"] as LabId[] },
+  { id: "innovatie", label: "nieuwe producten", words: ["product", "prototype", "ontwerp", "innov", "ontwikkel", "test"], labs: ["maker", "xr"] as LabId[] },
+  { id: "efficientie", label: "efficiëntie", words: ["effici", "verspilling", "kosten", "planning", "storing", "onderhoud", "kwaliteit", "data", "afkeur"], labs: ["data", "robotics"] as LabId[] },
+  { id: "klant", label: "klantbeleving", words: ["klant", "verkoop", "marketing", "showroom", "beleving"], labs: ["xr", "maker"] as LabId[] },
+  { id: "duurzaam", label: "duurzaamheid", words: ["duurzaam", "energie", "co2", "materiaal", "circulair", "afval"], labs: ["data", "maker"] as LabId[] },
 ];
 
-export const techs: { id: TechId; label: string; icon: LucideIcon; lab: LabId }[] = [
-  { id: "robotica", label: "Robotica", icon: Bot, lab: "robotics" },
-  { id: "ai", label: "AI", icon: BrainCircuit, lab: "data" },
-  { id: "vr", label: "Virtual Reality", icon: Headset, lab: "xr" },
-  { id: "ar", label: "Augmented Reality", icon: Smartphone, lab: "xr" },
-  { id: "3dprint", label: "3D-printen", icon: Printer, lab: "maker" },
-  { id: "twin", label: "Digital twins", icon: Layers, lab: "data" },
+/** Zoekt het thema dat het best past bij een vrij ingetypte uitdaging. */
+export function matchChallenge(text: string) {
+  const t = text.toLowerCase();
+  return challenges.find((c) => c.id === t || c.words.some((w) => t.includes(w)));
+}
+
+export const techs: { id: TechId; label: string; icon: LucideIcon; lab: LabId; desc: string }[] = [
+  { id: "robotica", label: "Robotica", icon: Bot, lab: "robotics", desc: "Robots en cobots nemen zwaar, saai of precies werk over. Handig bij personeelstekort en voor constante kwaliteit." },
+  { id: "ai", label: "AI", icon: BrainCircuit, lab: "data", desc: "Software die leert van jullie data. Denk aan storingen voorspellen, fouten herkennen of slimmer plannen." },
+  { id: "vr", label: "Virtual Reality", icon: Headset, lab: "xr", desc: "Met een VR-bril stap je in een nagebootste omgeving. Ideaal om veilig te trainen of een product te tonen dat nog niet bestaat." },
+  { id: "ar", label: "Augmented Reality", icon: Smartphone, lab: "xr", desc: "Digitale informatie verschijnt over de echte wereld, via tablet of bril. Bijvoorbeeld stap-voor-stap instructies bij een machine." },
+  { id: "3dprint", label: "3D-printen", icon: Printer, lab: "maker", desc: "Een digitaal ontwerp laag voor laag printen. Zo maak je snel en goedkoop prototypes, mallen of reserveonderdelen." },
+  { id: "twin", label: "Digital twins", icon: Layers, lab: "data", desc: "Een digitale kopie van je machine, lijn of fabriek. Je test veranderingen eerst virtueel, zonder risico op de werkvloer." },
 ];
 
 export interface Hotspot {
@@ -144,9 +151,9 @@ export const labs: Lab[] = [
   },
 ];
 
-export const sectorNoun = (id: string) => sectors.find((s) => s.id === id)?.noun ?? "het proces";
+export const sectorNoun = (id: string) => sectors.find((s) => s.id === id)?.noun ?? "de productie";
 export const sectorLabel = (id: string) => sectors.find((s) => s.id === id)?.label ?? id;
-export const challengeLabel = (id: string) => challenges.find((c) => c.id === id)?.label ?? id;
+export const challengeLabel = (text: string) => text;
 
 /** Rangschikt labs op basis van gekozen technologieën en uitdaging. */
 export function buildRoute(a: Answers): { lab: Lab; score: number; reasons: string[] }[] {
@@ -156,10 +163,10 @@ export function buildRoute(a: Answers): { lab: Lab; score: number; reasons: stri
       const reasons: string[] = [];
       const t = techs.filter((x) => a.techs.includes(x.id) && x.lab === lab.id);
       if (t.length) { score += 3 * t.length; reasons.push(`Interesse in ${t.map((x) => x.label).join(" & ")}`); }
-      const c = challenges.find((x) => x.id === a.challenge);
+      const c = matchChallenge(a.challenge);
       if (c) {
         const idx = c.labs.indexOf(lab.id);
-        if (idx >= 0) { score += idx === 0 ? 4 : 2; reasons.push(`Past bij jullie uitdaging: ${c.label.toLowerCase()}`); }
+        if (idx >= 0) { score += idx === 0 ? 4 : 2; reasons.push(`Past bij jullie uitdaging (${c.label})`); }
       }
       if (!reasons.length) reasons.push("Verrassend perspectief voor jullie organisatie");
       return { lab, score, reasons };
