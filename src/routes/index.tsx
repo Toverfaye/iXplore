@@ -75,7 +75,7 @@ function Experience() {
         </QuestionShell>
       )}
       {s.step === "uitdaging" && (
-        <QuestionShell n={3} title="Tegen welke uitdaging loopt je aan binnen je bedrijf?" sub="Typ welke uitdaging, vraag of kans jullie willen aanpakken." onBack={back} onNext={next} canNext={s.answers.challenge.trim().length > 1}>
+        <QuestionShell n={3} title="Waar lopen jullie binnen het bedrijf tegenaan?" sub="Typ welke uitdaging, vraag of kans jullie willen aanpakken." onBack={back} onNext={next} canNext={s.answers.challenge.trim().length > 1}>
           <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" aria-label="Uitdaging of kans" value={s.answers.challenge} onChange={(e) => setA({ challenge: e.target.value })} />
         </QuestionShell>
       )}
