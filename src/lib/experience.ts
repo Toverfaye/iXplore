@@ -1,9 +1,10 @@
 // Fictieve voorbeeldcontent — eenvoudig te vervangen door echte iXperium-labs en beelden.
 import type { LucideIcon } from "lucide-react";
+import ushapeSky from "@/assets/u-shape-lab-sky.jpg.asset.json";
 import { Armchair, Bot, BrainCircuit, Building2, Cog, Cpu, FlaskConical, Headset, Layers, Package, Printer, Smartphone, Stethoscope, UtensilsCrossed } from "lucide-react";
 
 export type TechId = "robotica" | "ai" | "vr" | "ar" | "3dprint" | "twin";
-export type LabId = "robotics" | "xr" | "maker" | "data";
+export type LabId = "robotics" | "xr" | "ushape" | "data";
 
 export interface Answers {
   company: string;
@@ -31,10 +32,10 @@ export const sectors = [
 export const challenges = [
   { id: "personeel", label: "personeel", words: ["personeel", "mensen", "tekort", "handwerk", "repetitie", "zwaar", "automatiser"], labs: ["robotics", "data"] as LabId[] },
   { id: "opleiden", label: "opleiden", words: ["opleid", "training", "onboard", "leren", "kennis", "veilig", "instructie"], labs: ["xr", "data"] as LabId[] },
-  { id: "innovatie", label: "nieuwe producten", words: ["product", "prototype", "ontwerp", "innov", "ontwikkel", "test"], labs: ["maker", "xr"] as LabId[] },
+  { id: "innovatie", label: "nieuwe producten", words: ["product", "prototype", "ontwerp", "innov", "ontwikkel", "test"], labs: ["ushape", "xr"] as LabId[] },
   { id: "efficientie", label: "efficiëntie", words: ["effici", "verspilling", "kosten", "planning", "storing", "onderhoud", "kwaliteit", "data", "afkeur"], labs: ["data", "robotics"] as LabId[] },
-  { id: "klant", label: "klantbeleving", words: ["klant", "verkoop", "marketing", "showroom", "beleving"], labs: ["xr", "maker"] as LabId[] },
-  { id: "duurzaam", label: "duurzaamheid", words: ["duurzaam", "energie", "co2", "materiaal", "circulair", "afval"], labs: ["data", "maker"] as LabId[] },
+  { id: "klant", label: "klantbeleving", words: ["klant", "verkoop", "marketing", "showroom", "beleving"], labs: ["xr", "ushape"] as LabId[] },
+  { id: "duurzaam", label: "duurzaamheid", words: ["duurzaam", "energie", "co2", "materiaal", "circulair", "afval"], labs: ["data", "ushape"] as LabId[] },
 ];
 
 /** Zoekt het thema dat het best past bij een vrij ingetypte uitdaging. */
@@ -48,7 +49,7 @@ export const techs: { id: TechId; label: string; icon: LucideIcon; lab: LabId; d
   { id: "ai", label: "AI", icon: BrainCircuit, lab: "data", desc: "Software die leert van jullie data. Denk aan storingen voorspellen, fouten herkennen of slimmer plannen." },
   { id: "vr", label: "Virtual Reality", icon: Headset, lab: "xr", desc: "Met een VR-bril stap je in een nagebootste omgeving. Ideaal om veilig te trainen of een product te tonen dat nog niet bestaat." },
   { id: "ar", label: "Augmented Reality", icon: Smartphone, lab: "xr", desc: "Digitale informatie verschijnt over de echte wereld, via tablet of bril. Bijvoorbeeld stap-voor-stap instructies bij een machine." },
-  { id: "3dprint", label: "3D-printen", icon: Printer, lab: "maker", desc: "Een digitaal ontwerp laag voor laag printen. Zo maak je snel en goedkoop prototypes, mallen of reserveonderdelen." },
+  { id: "3dprint", label: "3D-printen", icon: Printer, lab: "ushape", desc: "Een digitaal ontwerp laag voor laag printen. Zo maak je snel en goedkoop prototypes, mallen of reserveonderdelen." },
   { id: "twin", label: "Digital twins", icon: Layers, lab: "data", desc: "Een digitale kopie van je machine, lijn of fabriek. Je test veranderingen eerst virtueel, zonder risico op de werkvloer." },
 ];
 
@@ -61,6 +62,10 @@ export interface Hotspot {
   what: string;
   apply: (a: Answers, noun: string) => string;
   example: string;
+  /** Geschatte implementatiekosten (indicatief). */
+  cost: string;
+  /** Geschatte implementatietijd (indicatief). */
+  time: string;
 }
 
 export interface Lab {
@@ -84,15 +89,15 @@ export const labs: Lab[] = [
       { id: "cobot", yaw: -55, pitch: -8, title: "Collaboratieve robotarm", tech: "Robotica",
         what: "Een cobot die veilig naast mensen werkt en binnen een uur een nieuwe taak leert.",
         apply: (a, n) => `In ${n} van ${who(a)} kan een cobot repetitieve handelingen rond ${prod(a)} overnemen, zodat medewerkers zich richten op vakmanschap.`,
-        example: "Fictief: een meubelmaker liet een cobot schuren en won 12 uur per week." },
+        example: "Fictief: een meubelmaker liet een cobot schuren en won 12 uur per week.", cost: "€ 25.000 – € 60.000", time: "3 – 6 maanden" },
       { id: "vision", yaw: 50, pitch: -6, title: "Robot met camera-vision", tech: "Robotica + AI",
         what: "Camera's laten de robot onderdelen herkennen en kwaliteit controleren.",
         apply: (a) => `Automatische kwaliteitscontrole van ${prod(a)}: afwijkingen worden gespot voordat ze bij de klant zijn.`,
-        example: "Fictief: een voedselproducent halveerde afkeur met een vision-check." },
+        example: "Fictief: een voedselproducent halveerde afkeur met een vision-check.", cost: "€ 15.000 – € 50.000", time: "2 – 4 maanden" },
       { id: "learn", yaw: 0, pitch: 2, title: "Leer- en ontwerpplein", tech: "Co-creatie",
         what: "Hier ontwerp je samen met studenten en onderzoekers je eerste robot-proof-of-concept.",
         apply: (a) => `${who(a)} kan hier in één sessie een haalbaarheidsscan laten doen met studenten van HAN en ROC.`,
-        example: "Workshop van 3 uur, inclusief demonstratie op jouw eigen product." },
+        example: "Workshop van 3 uur, inclusief demonstratie op jouw eigen product.", cost: "€ 0 – € 2.500", time: "1 dag – 2 weken" },
     ],
   },
   {
@@ -102,33 +107,33 @@ export const labs: Lab[] = [
       { id: "vrtrain", yaw: 0, pitch: 0, title: "VR-trainingsruimte", tech: "Virtual Reality",
         what: "Oefen gevaarlijke of dure situaties veilig en eindeloos herhaalbaar.",
         apply: (a, n) => `Nieuwe collega's van ${who(a)} oefenen ${n} in VR voordat ze de echte werkvloer op gaan.`,
-        example: "Fictief: een installateur verkortte onboarding van 6 naar 3 weken." },
+        example: "Fictief: een installateur verkortte onboarding van 6 naar 3 weken.", cost: "€ 10.000 – € 40.000", time: "2 – 4 maanden" },
       { id: "ar", yaw: -70, pitch: -4, title: "AR-instructies", tech: "Augmented Reality",
         what: "Digitale instructies verschijnen precies op de plek waar je werkt.",
         apply: (a) => `Monteurs zien stap-voor-stap AR-instructies bovenop ${prod(a)} — minder fouten, minder handboeken.`,
-        example: "Werkt op tablet, telefoon of AR-bril." },
+        example: "Werkt op tablet, telefoon of AR-bril.", cost: "€ 5.000 – € 30.000", time: "1 – 3 maanden" },
       { id: "showroom", yaw: 75, pitch: -2, title: "Virtuele showroom", tech: "VR / AR",
         what: "Laat klanten je product beleven voordat het bestaat.",
         apply: (a) => `Klanten van ${who(a)} lopen virtueel door of om ${prod(a)} heen en kiezen samen met jou de uitvoering.`,
-        example: "Fictief: een keukenbouwer verhoogde conversie met 30%." },
+        example: "Fictief: een keukenbouwer verhoogde conversie met 30%.", cost: "€ 10.000 – € 35.000", time: "2 – 3 maanden" },
     ],
   },
   {
-    id: "maker", name: "Maker Lab", tagline: "Van idee naar tastbaar prototype", pano: "/panos/maker.jpg",
+    id: "ushape", name: "U-Shape Lab", tagline: "Slim produceren in een flexibele U-vormige productiecel", pano: ushapeSky.url,
     color: "ix-yellow", hex: "#F4E82B",
     hotspots: [
-      { id: "printers", yaw: -60, pitch: -6, title: "3D-printfarm", tech: "3D-printen",
-        what: "Tientallen printers voor kunststof, hars en flexibele materialen.",
-        apply: (a) => `Test een nieuwe versie van ${prod(a)} in dagen in plaats van maanden — print, voel, verbeter.`,
-        example: "Fictief: een startup ging van schets naar 5 prototypes in één week." },
-      { id: "laser", yaw: 65, pitch: -8, title: "Lasersnijder", tech: "Digitale productie",
-        what: "Snijdt en graveert hout, acryl en karton op de tiende millimeter.",
-        apply: (a) => `Maatwerkverpakkingen of displays voor ${prod(a)} snel ontwerpen en testen.`,
-        example: "Ook geschikt voor kleine series en personalisatie." },
-      { id: "tables", yaw: 5, pitch: -14, title: "Prototype-tafels", tech: "Design thinking",
-        what: "Samen ontwerpen met makers, studenten en jouw team.",
-        apply: (a) => `Een design-sprint waarin ${who(a)} de uitdaging '${a.challenge || "innovatie"}' omzet in een tastbaar concept.`,
-        example: "Sprint van 2 dagen, inclusief presentatie aan jouw MT." },
+      { id: "cell", yaw: -55, pitch: -6, title: "Flexibele productiecel", tech: "Lean & smart manufacturing",
+        what: "Werkplekken in U-vorm: korte looplijnen, één operator kan meerdere stations bedienen.",
+        apply: (a, n) => `Richt ${n} van ${who(a)} zo in dat ${prod(a)} met minder loopwerk en kortere doorlooptijd worden gemaakt.`,
+        example: "Fictief: een machinebouwer verkortte de doorlooptijd met 25%.", cost: "€ 5.000 – € 25.000", time: "1 – 3 maanden" },
+      { id: "print", yaw: 55, pitch: -8, title: "3D-print- en hulpmiddelenstation", tech: "3D-printen",
+        what: "Mallen, grijpers en hulpstukken direct naast de lijn printen en testen.",
+        apply: (a) => `Print eigen mallen en hulpstukken voor ${prod(a)} in dagen in plaats van weken.`,
+        example: "Fictief: een kunststofbedrijf print nu zelf 80% van zijn mallen.", cost: "€ 2.000 – € 15.000", time: "2 – 6 weken" },
+      { id: "screens", yaw: 0, pitch: 2, title: "Digitale werkinstructies", tech: "Connected werkplek",
+        what: "Schermen per station tonen live instructies, voortgang en kwaliteitsdata.",
+        apply: (a) => `${who(a)} geeft elke operator stap-voor-stap instructies bij ${prod(a)} en ziet live waar het hapert: ${a.challenge || "efficiënter werken"}.`,
+        example: "Workshop van 3 uur: we ontwerpen samen jullie ideale werkplek.", cost: "€ 3.000 – € 20.000", time: "1 – 2 maanden" },
     ],
   },
   {
@@ -138,15 +143,15 @@ export const labs: Lab[] = [
       { id: "twin", yaw: 0, pitch: 4, title: "Digital twin-wand", tech: "Digital twins",
         what: "Een live digitale kopie van een fabriek, gebouw of proces.",
         apply: (a, n) => `Simuleer veranderingen in ${n} van ${who(a)} digitaal voordat je één euro investeert.`,
-        example: "Fictief: een logistiek centrum testte 40 layouts virtueel." },
+        example: "Fictief: een logistiek centrum testte 40 layouts virtueel.", cost: "€ 20.000 – € 100.000", time: "3 – 9 maanden" },
       { id: "ai", yaw: 62, pitch: 2, title: "AI-inzichten", tech: "Artificial Intelligence",
         what: "Voorspellend onderhoud, anomaliedetectie en slimme planning.",
         apply: (a) => `AI voorspelt pieken en storingen rond ${prod(a)} — en helpt bij: ${a.challenge || "efficiënter werken"}.`,
-        example: "We starten met jullie eigen data in een veilige sandbox." },
+        example: "We starten met jullie eigen data in een veilige sandbox.", cost: "€ 10.000 – € 50.000", time: "2 – 6 maanden" },
       { id: "iot", yaw: -68, pitch: -10, title: "Sensoren & IoT", tech: "IoT",
         what: "Kleine sensoren die alles meten: temperatuur, trilling, energie.",
         apply: (a) => `Meet energieverbruik en gebruik bij ${who(a)} en maak duurzaamheid zichtbaar.`,
-        example: "Starterskit met 10 sensoren, binnen een week live." },
+        example: "Starterskit met 10 sensoren, binnen een week live.", cost: "€ 1.500 – € 10.000", time: "1 – 4 weken" },
     ],
   },
 ];

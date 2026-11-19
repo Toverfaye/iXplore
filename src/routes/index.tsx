@@ -8,6 +8,8 @@ import {
 import { Viewer360 } from "@/components/ix/Viewer360";
 import logo from "@/assets/ixperium-smart-industry-logo.png.asset.json";
 import etalage from "@/assets/ixperium-etalage-pano.jpg.asset.json";
+import etalageSky from "@/assets/ixperium-etalage-sky.jpg.asset.json";
+import type { Lab } from "@/lib/experience";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/")({
 const STEPS = ["welkom", "activiteit", "producten", "uitdaging", "technologie", "route", "tour", "samenwerking"] as const;
 type Step = (typeof STEPS)[number];
 const LABELS: Record<Step, string> = {
-  welkom: "Welkom", activiteit: "Activiteit", producten: "Producten", uitdaging: "Uitdaging",
+  welkom: "Welkom", activiteit: "Bedrijfsnaam", producten: "Producten", uitdaging: "Uitdaging",
   technologie: "Technologie", route: "Jouw route", tour: "360° tour", samenwerking: "Samenwerken",
 };
 
@@ -61,17 +63,10 @@ function Experience() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header idx={idx} step={s.step} onJump={(st) => STEPS.indexOf(st) <= idx || s.answers.sector ? go(st) : null} onRestart={restart} />
+      <Header idx={idx} step={s.step} onJump={(st) => STEPS.indexOf(st) <= idx || s.answers.company ? go(st) : null} onRestart={restart} />
       {s.step === "activiteit" && (
-        <QuestionShell n={1} title="Wat doet jouw bedrijf?" sub="Vertel in je eigen woorden wat jullie bedrijf doet." onBack={back} onNext={next} canNext={!!s.answers.sector.trim() && !!s.answers.company.trim()}>
-          <label className="mb-6 block">
-            <span className="mb-2 block font-display text-lg">Bedrijfsnaam</span>
-            <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
-          </label>
-          <label className="block">
-            <span className="mb-2 block font-display text-lg">Wat doet jullie bedrijf?</span>
-            <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.sector} onChange={(e) => setA({ sector: e.target.value })} />
-          </label>
+        <QuestionShell n={1} title="Wat is jullie bedrijfsnaam?" sub="Zo maken we de rondleiding persoonlijk voor jullie bedrijf." onBack={back} onNext={next} canNext={!!s.answers.company.trim()}>
+          <input aria-label="Bedrijfsnaam" autoFocus className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" value={s.answers.company} onChange={(e) => setA({ company: e.target.value })} />
         </QuestionShell>
       )}
       {s.step === "producten" && (
@@ -80,7 +75,7 @@ function Experience() {
         </QuestionShell>
       )}
       {s.step === "uitdaging" && (
-        <QuestionShell n={3} title="Welke uitdaging of kans pak je aan?" sub="Typ welke uitdaging, vraag of kans jullie willen aanpakken." onBack={back} onNext={next} canNext={s.answers.challenge.trim().length > 1}>
+        <QuestionShell n={3} title="Tegen welke uitdaging loopt je aan binnen je bedrijf?" sub="Typ welke uitdaging, vraag of kans jullie willen aanpakken." onBack={back} onNext={next} canNext={s.answers.challenge.trim().length > 1}>
           <input className="w-full rounded-2xl border-2 border-primary bg-card px-5 py-4 text-lg outline-none focus:ring-4 focus:ring-ring" aria-label="Uitdaging of kans" value={s.answers.challenge} onChange={(e) => setA({ challenge: e.target.value })} />
         </QuestionShell>
       )}
@@ -136,7 +131,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
 }
 
 function Logo({ className = "h-9" }: { light?: boolean; className?: string }) {
-  return <img src={logo.url} alt="iXperium Smart Industry" className={`w-auto ${className}`} />;
+  return <img src={logo.url} alt="iXperium Smart Industry" className={`block w-auto max-w-full shrink-0 self-start object-contain ${className}`} />;
 }
 
 /* ---------- Header & progress ---------- */
@@ -239,7 +234,7 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
         <p className="font-display text-lg text-ix-cyan">Speciaal voor {answers.company}</p>
         <h1 className="text-4xl font-bold sm:text-5xl">Jouw ontdekkingsroute</h1>
         <p className="mt-3 max-w-2xl opacity-85">
-          Op basis van wat jullie doen ({answers.sector}), wat jullie maken ({answers.products}) en jullie uitdaging "{answers.challenge}" raden we deze volgorde aan. Je kunt in de tour altijd vrij wisselen.
+          Op basis van wat jullie maken ({answers.products}) en jullie uitdaging "{answers.challenge}" raden we deze volgorde aan. Je kunt in de tour altijd vrij wisselen.
         </p>
         <ol className="mt-8 grid gap-4 md:grid-cols-4">
           {route.map(({ lab, reasons }, i) => (
@@ -280,6 +275,13 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
     { lab: l.id, kind: "outro" as const },
   ]), [route]);
   const [guided, setGuided] = useState(true);
+  const [hub, setHub] = useState(true);
+  const hubLab = useMemo<Lab>(() => ({
+    id: "hub" as LabId, name: "iXperium-etalage", tagline: "Jouw startpunt", pano: etalageSky.url, color: "ix-purple", hex: "#60318F",
+    hotspots: route.map(({ lab: l }, i) => ({
+      id: l.id, yaw: [-60, -20, 20, 60][i] ?? 0, pitch: -6, title: `${l.name} ›`, tech: "", what: "", apply: () => "", example: "", cost: "", time: "",
+    })),
+  }), [route]);
   const [auto, setAuto] = useState(false);
   const [pos, setPos] = useState(() => Math.max(0, stops.findIndex((x) => x.lab === state.lab)));
   const lab = labs.find((l) => l.id === state.lab)!;
@@ -302,7 +304,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
 
   // Gids-modus: elke stop stuurt camera, lab en info-kaart aan
   useEffect(() => {
-    if (!guided || !stop) return;
+    if (hub || !guided || !stop) return;
     if (stop.lab !== state.lab) setLab(stop.lab);
     const l = labs.find((x) => x.id === stop.lab)!;
     if (stop.kind === "spot") {
@@ -311,10 +313,10 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
     } else {
       setActive(null); setFocus({ yaw: stop.kind === "intro" ? -30 : 30, pitch: 0 });
     }
-  }, [pos, guided]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pos, guided, hub]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!guided || !auto) return;
+    if (hub || !guided || !auto) return;
     if (pos >= stops.length - 1) { setAuto(false); return; }
     const t = setTimeout(() => setPos((p) => p + 1), stop?.kind === "spot" ? 9000 : 6000);
     return () => clearTimeout(t);
@@ -322,7 +324,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
 
   const go = (d: number) => { setAuto(false); setPos((p) => Math.min(stops.length - 1, Math.max(0, p + d))); };
   const jumpLab = (id: LabId) => {
-    setActive(null);
+    setActive(null); setHub(false); setLab(id); setFocus({ yaw: -30, pitch: 0 });
     if (guided) setPos(stops.findIndex((x) => x.lab === id && x.kind === "intro"));
     else setLab(id);
   };
@@ -332,11 +334,15 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
   return (
     <main className="flex h-[calc(100dvh-62px)] flex-col">
       <div className="flex items-center gap-2 overflow-x-auto border-b border-border bg-card px-4 py-2">
+        <button onClick={() => { setHub(true); setAuto(false); setActive(null); setFocus({ yaw: 0, pitch: 0 }); }}
+          className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${hub ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>
+          ⌂ Startpunt
+        </button>
         {route.map(({ lab: l }, i) => {
           const seen = l.hotspots.filter((h) => state.visited.includes(`${l.id}:${h.id}`)).length;
           return (
             <button key={l.id} onClick={() => jumpLab(l.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${l.id === lab.id ? "border-primary " + BG[l.color] : "border-border hover:border-primary"}`}>
+              className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${!hub && l.id === lab.id ? "border-primary " + BG[l.color] : "border-border hover:border-primary"}`}>
               <span className="font-display">{i + 1}.</span> {l.name}
               <span className="rounded-full bg-background/70 px-2 text-xs text-foreground">{seen}/{l.hotspots.length}</span>
             </button>
@@ -350,15 +356,32 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
       </div>
 
       <div className="relative flex-1">
-        <Viewer360 lab={lab} activeId={active} visited={state.visited} onHotspot={open} focus={focus} />
+        <Viewer360 lab={hub ? hubLab : lab} activeId={hub ? null : active} visited={state.visited} onHotspot={(id) => (hub ? jumpLab(id as LabId) : open(id))} focus={focus} />
 
-        {guided && (
+        {hub && (
+          <div className="absolute left-3 top-4 max-w-xs animate-rise sm:left-4">
+            <div className="rounded-xl bg-primary p-4 text-primary-foreground shadow-soft">
+              <p className="text-[11px] font-bold uppercase tracking-widest opacity-80">Startpunt · 360°</p>
+              <h2 className="mt-1 text-xl font-bold leading-tight">Welkom in de iXperium-etalage</h2>
+              <p className="mt-1 text-sm opacity-90">Kijk vrij rond door te slepen. Klik op een lab-punt om erheen te lopen.</p>
+              <div className="mt-3 flex flex-col gap-1.5">
+                {route.map(({ lab: l }, i) => (
+                  <button key={l.id} onClick={() => jumpLab(l.id)} className={`flex items-center justify-between rounded-full border border-primary-foreground/40 px-3 py-1.5 text-left text-sm font-bold ${BG[l.color]}`}>
+                    <span>{i + 1}. {l.name}{i === 0 ? " · beste match" : ""}</span><span aria-hidden>›</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!hub && guided && (
           <div className="absolute inset-x-0 top-0 h-1.5 bg-background/30">
             <div className="h-full bg-secondary transition-all duration-700" style={{ width: `${((pos + 1) / stops.length) * 100}%` }} />
           </div>
         )}
 
-        {(!guided || stop?.kind !== "spot") && (
+        {!hub && (!guided || stop?.kind !== "spot") && (
           <div className="pointer-events-none absolute left-3 top-4 max-w-xs">
             {!guided && (
               <>
@@ -380,7 +403,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
           </div>
         )}
 
-        {guided && stop && stop.kind !== "spot" && (
+        {!hub && guided && stop && stop.kind !== "spot" && (
           <div key={pos} className="absolute left-3 top-4 max-w-xs animate-rise sm:left-4">
             <div className={`rounded-xl p-4 shadow-soft ${BG[lab.color]}`}>
               {stop.kind === "intro" ? (
@@ -415,7 +438,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
           {state.visited.length}/{total} toepassingen ontdekt
         </div>
 
-        {guided && (
+        {!hub && guided && (
           <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-card/95 p-1 text-sm shadow-soft">
             <button onClick={() => go(-1)} disabled={pos === 0} className="rounded-full px-4 py-2 font-bold hover:bg-muted disabled:opacity-40">← Vorige</button>
             <button onClick={() => setAuto((v) => !v)} className="rounded-full bg-secondary px-4 py-2 font-bold" aria-label={auto ? "Pauzeer" : "Automatisch afspelen"}>
@@ -428,7 +451,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
           </div>
         )}
 
-        {hot && (
+        {!hub && hot && (
           <aside key={hot.id} className="absolute inset-x-3 bottom-20 max-h-[45%] animate-rise overflow-y-auto rounded-xl bg-card/95 p-4 text-sm shadow-soft backdrop-blur sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto sm:max-h-[70%] sm:w-80">
             <div className="flex items-start justify-between gap-3">
               <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide">
@@ -442,6 +465,17 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
               <p className="text-[11px] font-bold uppercase">Wat kan {state.answers.company || "jouw bedrijf"} hiermee?</p>
               <p className="mt-1 font-semibold leading-snug">{hot.apply(state.answers, noun)}</p>
             </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="rounded-lg bg-ix-yellow/30 p-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Geschatte kosten</p>
+                <p className="mt-0.5 font-bold leading-tight">{hot.cost}</p>
+              </div>
+              <div className="rounded-lg bg-ix-cyan/25 p-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Implementatietijd</p>
+                <p className="mt-0.5 font-bold leading-tight">{hot.time}</p>
+              </div>
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">Indicatief; hangt af van jullie situatie.</p>
             <p className="mt-2 text-xs text-muted-foreground">💡 {hot.example}</p>
             {(() => {
               const k = `${lab.id}:${hot.id}`; const on = state.saved.includes(k);
@@ -497,7 +531,7 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
         <p className="font-display text-lg text-ix-pink">Persoonlijk overzicht</p>
         <h1 className="text-4xl font-bold sm:text-6xl">Dit kan {a.company} met iXperium</h1>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[["Bedrijf", a.sector], ["Product", a.products], ["Uitdaging", a.challenge], ["Ontdekt", `${state.visited.length} toepassingen`]].map(([k, v], i) => (
+          {[["Bedrijf", a.company], ["Product", a.products], ["Uitdaging", a.challenge], ["Ontdekt", `${state.visited.length} toepassingen`]].map(([k, v], i) => (
             <div key={k} className={`rounded-xl p-4 ${["bg-ix-cyan", "bg-ix-yellow", "bg-ix-pink", "bg-muted"][i]} text-ix-purple-deep`}>
               <p className="text-xs font-bold uppercase">{k}</p><p className="mt-1 font-display text-lg leading-tight">{v}</p>
             </div>
