@@ -10,6 +10,9 @@ import logo from "@/assets/ixperium-smart-industry-logo.png.asset.json";
 import etalage from "@/assets/ixperium-etalage-pano.jpg.asset.json";
 import etalageSky from "@/assets/ixperium-etalage-sky.jpg.asset.json";
 import type { Lab } from "@/lib/experience";
+import { AudioGuide } from "@/components/ix/AudioGuide";
+import tourBegin from "@/assets/ixperium-tour-begin.mp3.asset.json";
+import ushapeAudio from "@/assets/ushape-tour.mp3.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -213,8 +216,8 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
     <main className="animate-rise bg-ix-purple-deep text-primary-foreground">
       <section className="relative">
         <div className="overflow-x-auto [scrollbar-width:thin]">
-          <div className="relative h-[46vh] min-h-[300px] w-max">
-            <img src={etalage.url} alt="De iXperium-etalage in 360°" className="h-full w-auto max-w-none select-none" draggable={false} width={1920} height={356} />
+          <div className="relative w-full min-w-[960px]">
+            <img src={etalage.url} alt="De iXperium-etalage in 360°" className="block h-auto w-full select-none" draggable={false} width={1920} height={356} />
             {route.map(({ lab }, i) => (
               <button key={lab.id} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => onStart(lab.id)}
                 style={{ left: `${PINS[i]}%` }} className="group absolute top-1/2 -translate-x-1/2 -translate-y-1/2" aria-label={`Start in ${lab.name}`}>
@@ -373,6 +376,13 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
               </div>
             </div>
           </div>
+        )}
+
+        {hub && (
+          <div key="audio-hub" className="absolute right-3 top-4 sm:right-4"><AudioGuide src={tourBegin.url} title="iXperium tour begin" /></div>
+        )}
+        {!hub && lab.id === "ushape" && (
+          <div key="audio-ushape" className="absolute right-3 top-4 sm:right-4"><AudioGuide src={ushapeAudio.url} title="Ushape tour" /></div>
         )}
 
         {!hub && guided && (
