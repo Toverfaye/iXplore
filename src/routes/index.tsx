@@ -213,7 +213,7 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
   const route = useMemo(() => buildRoute(answers), [answers]);
   const [hover, setHover] = useState(0);
   return (
-    <main className="animate-rise bg-ix-purple-deep text-primary-foreground">
+    <main className="animate-rise flex min-h-[calc(100vh-4rem)] flex-col bg-ix-purple-deep text-primary-foreground">
       <section className="relative">
         <div className="overflow-x-auto [scrollbar-width:thin]">
           <div className="relative w-full min-w-[960px]">
@@ -233,7 +233,7 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
         <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-ix-yellow px-3 py-1 text-sm font-bold text-ix-purple-deep">360° · sleep of scroll om rond te kijken</span>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-14">
+      <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-8">
         <p className="font-display text-lg text-ix-cyan">Speciaal voor {answers.company}</p>
         <h1 className="text-4xl font-bold sm:text-5xl">Jouw ontdekkingsroute</h1>
         <p className="mt-3 max-w-2xl opacity-85">
@@ -379,10 +379,10 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
         )}
 
         {hub && (
-          <div key="audio-hub" className="absolute right-3 top-4 sm:right-4"><AudioGuide src={tourBegin.url} title="iXperium tour begin" /></div>
+          <div key="audio-hub" className="pointer-events-none absolute inset-x-3 bottom-4 flex justify-center"><AudioGuide src={tourBegin.url} title="iXperium tour begin" /></div>
         )}
         {!hub && lab.id === "ushape" && (
-          <div key="audio-ushape" className="absolute right-3 top-4 sm:right-4"><AudioGuide src={ushapeAudio.url} title="Ushape tour" /></div>
+          <div key="audio-ushape" className={`pointer-events-none absolute inset-x-3 flex justify-center ${guided ? "bottom-20" : "bottom-4"} ${hot ? "max-sm:hidden" : ""}`}><AudioGuide src={ushapeAudio.url} title="Ushape tour" /></div>
         )}
 
         {!hub && guided && (
