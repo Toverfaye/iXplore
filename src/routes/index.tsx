@@ -222,7 +222,8 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
               <button key={lab.id} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => onStart(lab.id)}
                 style={{ left: `${PINS[i]}%` }} className="group absolute top-1/2 -translate-x-1/2 -translate-y-1/2" aria-label={`Start in ${lab.name}`}>
                 <span className={`relative grid h-12 w-12 place-items-center rounded-full border-4 border-primary-foreground font-display text-xl font-bold ${BG[lab.color]}`}>
-                  <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-primary-foreground/50" />{i + 1}
+                  <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-primary-foreground/50" />
+                  <img src={labIcons[lab.id]} alt="" aria-hidden className="h-full w-full object-contain" />
                 </span>
                 <span className="mt-2 block whitespace-nowrap rounded-md bg-ix-purple-deep/85 px-2 py-1 text-sm font-semibold">{lab.name}</span>
               </button>
@@ -244,7 +245,6 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
             <li key={lab.id} onMouseEnter={() => setHover(i)}
               className={`flex flex-col rounded-xl border-b-4 bg-primary-foreground/10 p-5 transition ${hover === i ? "border-ix-cyan bg-primary-foreground/15" : "border-transparent"}`}>
               <div className="flex items-center gap-3">
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-lg font-bold ${BG[lab.color]}`}>{i + 1}</span>
                 <img src={labIcons[lab.id]} alt="" aria-hidden className="h-9 w-9 shrink-0 object-contain" />
                 {i === 0 && <span className="rounded-full bg-ix-yellow px-2 py-0.5 text-xs font-bold text-ix-purple-deep">Beste match</span>}
               </div>
