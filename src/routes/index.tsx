@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import type { LucideIcon } from "lucide-react";
+import { applicationIcon, labIcons, technologyIcons } from "@/lib/experience-icons";
 import {
   type Answers, type LabId, emptyAnswers, techs, labs,
   buildRoute, sectorNoun,
@@ -87,7 +87,7 @@ function Experience() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {techs.map((t) => {
               const on = s.answers.techs.includes(t.id);
-              return <Choice key={t.id} active={on} icon={t.icon} label={t.label} desc={t.desc}
+              return <Choice key={t.id} active={on} icon={technologyIcons[t.id]} label={t.label} desc={t.desc}
                 onClick={() => setA({ techs: on ? s.answers.techs.filter((x) => x !== t.id) : [...s.answers.techs, t.id] })} />;
             })}
           </div>
@@ -186,13 +186,13 @@ function QuestionShell({ n, title, sub, children, onBack, onNext, canNext, nextL
   );
 }
 
-function Choice({ active, onClick, icon: Icon, label, desc }: { active: boolean; onClick: () => void; icon?: LucideIcon; label: string; desc?: string }) {
+function Choice({ active, onClick, icon, label, desc }: { active: boolean; onClick: () => void; icon?: string; label: string; desc?: string }) {
   return (
     <button onClick={onClick} aria-pressed={active}
       className={`flex items-start gap-4 rounded-xl border-2 p-5 text-left transition ${active ? "border-primary bg-secondary shadow-pop -translate-y-0.5" : "border-border bg-card hover:border-primary"}`}>
-      {Icon && (
+      {icon && (
         <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 transition ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted text-primary"}`}>
-          <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+          <img src={icon} alt="" aria-hidden className="h-full w-full object-contain" />
         </span>
       )}
       <span>
@@ -245,6 +245,7 @@ function RouteStep({ answers, onBack, onStart }: { answers: Answers; onBack: () 
               className={`flex flex-col rounded-xl border-b-4 bg-primary-foreground/10 p-5 transition ${hover === i ? "border-ix-cyan bg-primary-foreground/15" : "border-transparent"}`}>
               <div className="flex items-center gap-3">
                 <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-lg font-bold ${BG[lab.color]}`}>{i + 1}</span>
+                <img src={labIcons[lab.id]} alt="" aria-hidden className="h-9 w-9 shrink-0 object-contain" />
                 {i === 0 && <span className="rounded-full bg-ix-yellow px-2 py-0.5 text-xs font-bold text-ix-purple-deep">Beste match</span>}
               </div>
               <h2 className="mt-3 text-xl font-bold">{lab.name}</h2>
@@ -346,6 +347,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
           return (
             <button key={l.id} onClick={() => jumpLab(l.id)}
               className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-semibold transition ${!hub && l.id === lab.id ? "border-primary " + BG[l.color] : "border-border hover:border-primary"}`}>
+              <img src={labIcons[l.id]} alt="" aria-hidden className="h-6 w-6 shrink-0 object-contain" />
               <span className="font-display">{i + 1}.</span> {l.name}
               <span className="rounded-full bg-background/70 px-2 text-xs text-foreground">{seen}/{l.hotspots.length}</span>
             </button>
@@ -370,7 +372,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
               <div className="mt-3 flex flex-col gap-1.5">
                 {route.map(({ lab: l }, i) => (
                   <button key={l.id} onClick={() => jumpLab(l.id)} className={`flex items-center justify-between rounded-full border border-primary-foreground/40 px-3 py-1.5 text-left text-sm font-bold ${BG[l.color]}`}>
-                    <span>{i + 1}. {l.name}{i === 0 ? " · beste match" : ""}</span><span aria-hidden>›</span>
+                    <span><img src={labIcons[l.id]} alt="" aria-hidden className="mr-2 inline-block h-5 w-5 align-middle object-contain" />{i + 1}. {l.name}{i === 0 ? " · beste match" : ""}</span><span aria-hidden>›</span>
                   </button>
                 ))}
               </div>
@@ -396,7 +398,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
             {!guided && (
               <>
                 <div className={`pointer-events-auto rounded-xl p-3 shadow-soft ${BG[lab.color]}`}>
-                  <h2 className="text-lg font-bold leading-none">{lab.name}</h2>
+                  <h2 className="text-lg font-bold leading-none"><img src={labIcons[lab.id]} alt="" aria-hidden className="mr-2 inline-block h-6 w-6 align-middle object-contain" />{lab.name}</h2>
                   <p className="mt-1 text-sm opacity-90">{lab.tagline}</p>
                   <p className="mt-1 text-xs opacity-80">Sleep om rond te kijken · klik op de genummerde punten</p>
                 </div>
@@ -404,7 +406,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
                   {lab.hotspots.map((h, i) => (
                     <button key={h.id} onClick={() => open(h.id)}
                       className={`rounded-full px-2.5 py-1 text-xs font-bold shadow-soft ${active === h.id ? "bg-secondary" : state.visited.includes(`${lab.id}:${h.id}`) ? "bg-accent" : "bg-card"}`}>
-                      {i + 1}. {h.title}
+                      {applicationIcon(h.title) && <img src={applicationIcon(h.title)} alt="" aria-hidden className="mr-1 inline-block h-4 w-4 align-middle object-contain" />}{i + 1}. {h.title}
                     </button>
                   ))}
                 </div>
@@ -419,7 +421,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
               {stop.kind === "intro" ? (
                 <>
                   <p className="text-[11px] font-bold uppercase tracking-widest opacity-80">Stop {routeIdx + 1} van {route.length} · jouw route</p>
-                  <h2 className="mt-1 text-xl font-bold leading-tight">Welkom in het {lab.name}</h2>
+                  <h2 className="mt-1 text-xl font-bold leading-tight"><img src={labIcons[lab.id]} alt="" aria-hidden className="mr-2 inline-block h-6 w-6 align-middle object-contain" />Welkom in het {lab.name}</h2>
                   <p className="mt-1 text-sm opacity-90">{lab.tagline}</p>
                   <ul className="mt-2 space-y-0.5 text-xs font-semibold">
                     {reasons.map((r) => <li key={r}>✓ {r}</li>)}
@@ -469,7 +471,7 @@ function Tour({ state, setLab, onVisit, onSave, onFinish }: {
               </span>
               {!guided && <button onClick={() => setActive(null)} aria-label="Sluiten" className="grid h-7 w-7 place-items-center rounded-full hover:bg-muted">✕</button>}
             </div>
-            <h3 className="mt-2 text-lg font-bold leading-tight">{hot.title}</h3>
+            <h3 className="mt-2 text-lg font-bold leading-tight">{applicationIcon(hot.title) && <img src={applicationIcon(hot.title)} alt="" aria-hidden className="mr-2 inline-block h-7 w-7 align-middle object-contain" />}{hot.title}</h3>
             <p className="mt-1 text-muted-foreground">{hot.what}</p>
             <div className="mt-3 rounded-lg border-l-4 border-ix-cyan bg-muted p-3">
               <p className="text-[11px] font-bold uppercase">Wat kan {state.answers.company || "jouw bedrijf"} hiermee?</p>
@@ -554,7 +556,7 @@ function Collaborate({ state, onBack, onRestart }: { state: State; onBack: () =>
           <ul className="mt-4 space-y-3">
             {savedItems.map(({ lab, h }) => (
               <li key={lab.id + h.id} className="rounded-xl border-2 border-primary bg-card p-5">
-                <div className="flex items-center gap-2"><span className={`rounded-full px-3 py-0.5 text-xs font-bold ${BG[lab.color]}`}>{lab.name}</span><span className="font-display text-lg">{h.title}</span></div>
+                <div className="flex items-center gap-2"><span className={`rounded-full px-3 py-0.5 text-xs font-bold ${BG[lab.color]}`}><img src={labIcons[lab.id]} alt="" aria-hidden className="mr-1 inline-block h-4 w-4 align-middle object-contain" />{lab.name}</span><span className="font-display text-lg">{applicationIcon(h.title) && <img src={applicationIcon(h.title)} alt="" aria-hidden className="mr-2 inline-block h-6 w-6 align-middle object-contain" />}{h.title}</span></div>
                 <p className="mt-2">{h.apply(a, noun)}</p>
               </li>
             ))}
