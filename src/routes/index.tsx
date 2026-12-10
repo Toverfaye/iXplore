@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { applicationIcon, labIcons, technologyIcons } from "@/lib/experience-icons";
 import {
-  type Answers, type LabId, emptyAnswers, techs, labs,
+  type Answers, type LabId, type TechId, emptyAnswers, techs, labs,
   buildRoute, sectorNoun,
 } from "@/lib/experience";
 import { Viewer360 } from "@/components/ix/Viewer360";
@@ -84,13 +84,7 @@ function Experience() {
       )}
       {s.step === "technologie" && (
         <QuestionShell n={4} title="Welke technologie trekt je aan?" sub="Optioneel — kies er zoveel als je wilt, of sla over. Onder elke technologie lees je kort wat het is en waarvoor je het gebruikt." onBack={back} onNext={next} canNext nextLabel={s.answers.techs.length ? "Maak mijn route" : "Overslaan"}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {techs.map((t) => {
-              const on = s.answers.techs.includes(t.id);
-              return <Choice key={t.id} active={on} icon={technologyIcons[t.id]} label={t.label} desc={t.desc}
-                onClick={() => setA({ techs: on ? s.answers.techs.filter((x) => x !== t.id) : [...s.answers.techs, t.id] })} />;
-            })}
-          </div>
+          <TechnologyPlanets chosen={s.answers.techs} onChange={(selected) => setA({ techs: selected })} />
         </QuestionShell>
       )}
       {s.step === "route" && <RouteStep answers={s.answers} onBack={back} onStart={(lab) => { set({ lab }); next(); }} />}
@@ -186,21 +180,55 @@ function QuestionShell({ n, title, sub, children, onBack, onNext, canNext, nextL
   );
 }
 
-function Choice({ active, onClick, icon, label, desc }: { active: boolean; onClick: () => void; icon?: string; label: string; desc?: string }) {
+function TechnologyPlanets({ chosen, onChange }: { chosen: TechId[]; onChange: (selected: TechId[]) => void }) {
+  const [selectedId, setSelectedId] = useState<TechId>(techs[0]!.id);
+  const selected = techs.find((tech) => tech.id === selectedId)!;
+
+  const choose = (relevant: boolean) => {
+    onChange(relevant ? [...new Set([...chosen, selectedId])] : chosen.filter((id) => id !== selectedId));
+    const index = techs.findIndex((tech) => tech.id === selectedId);
+    setSelectedId(techs[(index + 1) % techs.length]!.id);
+  };
+
   return (
-    <button onClick={onClick} aria-pressed={active}
-      className={`flex items-start gap-4 rounded-xl border-2 p-5 text-left transition ${active ? "border-primary bg-secondary shadow-pop -translate-y-0.5" : "border-border bg-card hover:border-primary"}`}>
-      {icon && (
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 transition ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted text-primary"}`}>
-          <img src={icon} alt="" aria-hidden className="h-full w-full object-contain" />
-        </span>
-      )}
-      <span>
-        <span className="block font-display text-xl font-semibold">{label}</span>
-        {desc && <span className="mt-1 block text-sm leading-snug text-muted-foreground">{desc}</span>}
-      </span>
-      <span className={`ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-primary ${active ? "bg-primary text-primary-foreground" : ""}`}>{active ? "✓" : ""}</span>
-    </button>
+    <div className="relative mx-auto aspect-square w-[min(72vw,540px)]" style={{ "--orbit-radius": "min(36vw,270px)" } as React.CSSProperties}>
+      <div className="pointer-events-none absolute inset-0 rounded-full border-2 border-dashed border-primary/25" aria-hidden />
+
+      <div className="planet-orbit absolute inset-0">
+        {techs.map((tech, index) => {
+          const angle = index * (360 / techs.length);
+          const active = tech.id === selectedId;
+          const isChosen = chosen.includes(tech.id);
+          return (
+            <div key={tech.id} className="absolute left-1/2 top-1/2"
+              style={{ transform: `rotate(${angle}deg) translateX(var(--orbit-radius)) rotate(${-angle}deg)` }}>
+              <div className="planet-counter-orbit">
+                <button type="button" onClick={() => setSelectedId(tech.id)} aria-pressed={active}
+                  aria-label={`Bekijk ${tech.label}`}
+                  className={`absolute left-0 top-0 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border-2 p-2 text-center transition-colors sm:h-24 sm:w-24 ${active ? "border-primary bg-secondary shadow-pop ring-4 ring-ix-yellow" : "border-border bg-card hover:border-primary"}`}>
+                  <img src={technologyIcons[tech.id]} alt="" aria-hidden className="h-9 w-9 object-contain sm:h-11 sm:w-11" />
+                  <span className="font-display text-[11px] font-semibold leading-tight sm:text-xs">{tech.label}</span>
+                  {isChosen && <span className="absolute right-0 top-0 grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-label="Gekozen">✓</span>}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <section aria-live="polite" className="absolute left-1/2 top-1/2 z-10 flex w-[62%] -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-2xl border-2 border-primary bg-card p-3 text-center shadow-soft sm:w-[54%] sm:p-5">
+        <img src={technologyIcons[selected.id]} alt="" aria-hidden className="h-10 w-10 object-contain sm:h-14 sm:w-14" />
+        <h2 className="mt-2 font-display text-lg font-bold leading-tight sm:text-2xl">{selected.label}</h2>
+        <p className="mt-2 hidden text-sm leading-snug text-muted-foreground sm:block">{selected.desc}</p>
+        <p className="mt-2 text-xs font-semibold text-muted-foreground sm:mt-3">Is dit relevant voor jullie?</p>
+        <div className="mt-2 flex w-full justify-center gap-2 sm:mt-3">
+          <button type="button" onClick={() => choose(true)} aria-label={`Ja, ${selected.label} is relevant`}
+            className="min-w-16 rounded-full bg-primary px-4 py-2 font-display font-semibold text-primary-foreground hover:opacity-90 sm:min-w-20">Ja</button>
+          <button type="button" onClick={() => choose(false)} aria-label={`Nee, ${selected.label} is niet relevant`}
+            className="min-w-16 rounded-full border-2 border-primary px-4 py-2 font-display font-semibold hover:bg-muted sm:min-w-20">Nee</button>
+        </div>
+      </section>
+    </div>
   );
 }
 

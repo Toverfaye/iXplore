@@ -176,3 +176,17 @@
 @utility animate-float { animation: float-y 6s ease-in-out infinite; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
 @utility animate-rise { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Vraag 4: één vaste baan; de tegenrotatie houdt iconen en tekst rechtop. */
+@keyframes planet-orbit-spin { to { transform: rotate(360deg); } }
+@keyframes planet-counter-spin { to { transform: rotate(-360deg); } }
+.planet-orbit,
+.planet-counter-orbit {
+  transform-origin: center;
+  animation-duration: 80s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.planet-orbit { animation-name: planet-orbit-spin; }
+.planet-counter-orbit { animation-name: planet-counter-spin; }
