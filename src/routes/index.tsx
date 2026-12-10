@@ -6,7 +6,7 @@ import {
   buildRoute, sectorNoun,
 } from "@/lib/experience";
 import { Viewer360 } from "@/components/ix/Viewer360";
-import logo from "@/assets/ixperium-smart-industry-logo.png.asset.json";
+import logo from "@/assets/ixplore-logo.png.asset.json";
 import etalage from "@/assets/ixperium-etalage-pano.jpg.asset.json";
 import etalageSky from "@/assets/ixperium-etalage-sky.jpg.asset.json";
 import type { Lab } from "@/lib/experience";
@@ -134,7 +134,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
 }
 
 function Logo({ className = "h-9" }: { light?: boolean; className?: string }) {
-  return <img src={logo.url} alt="iXperium Smart Industry" className={`block w-auto max-w-full shrink-0 self-start object-contain ${className}`} />;
+  return <img src={logo.url} alt="iXplore" className={`block w-auto max-w-full shrink-0 self-start object-contain ${className}`} />;
 }
 
 /* ---------- Header & progress ---------- */
