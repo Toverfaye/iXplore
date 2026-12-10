@@ -113,7 +113,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
       <div className="absolute -bottom-32 -left-20 h-[28rem] w-[28rem] rounded-full bg-ix-cyan" />
       <div className="absolute bottom-24 right-[18%] h-40 w-40 rotate-12 rounded-[2.5rem] bg-ix-pink animate-float [animation-delay:1.5s]" />
       <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-6 py-8">
-        <Logo className="h-10 sm:h-12" />
+        <Logo className="h-10 self-start sm:h-12" />
         <div className="max-w-3xl animate-rise py-16">
           <p className="mb-4 inline-block rounded-full bg-ix-yellow px-4 py-1 font-display text-ix-purple-deep">iXplore · 360° innovatiereis</p>
           <h1 className="text-5xl font-bold leading-[0.95] sm:text-7xl lg:text-8xl">
@@ -134,7 +134,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
 }
 
 function Logo({ className = "h-9" }: { light?: boolean; className?: string }) {
-  return <img src={logo.url} alt="iXplore" className={`block w-auto max-w-full shrink-0 self-start object-contain ${className}`} />;
+  return <img src={logo.url} alt="iXplore" className={`block w-auto max-w-full shrink-0 object-contain ${className}`} />;
 }
 
 /* ---------- Header & progress ---------- */
