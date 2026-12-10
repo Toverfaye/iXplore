@@ -216,16 +216,16 @@ function TechnologyPlanets({ chosen, onChange }: { chosen: TechId[]; onChange: (
         })}
       </div>
 
-      <section aria-live="polite" className="absolute left-1/2 top-1/2 z-10 flex w-[62%] -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-2xl border-2 border-primary bg-card p-3 text-center shadow-soft sm:w-[54%] sm:p-5">
-        <img src={technologyIcons[selected.id]} alt="" aria-hidden className="h-10 w-10 object-contain sm:h-14 sm:w-14" />
-        <h2 className="mt-2 font-display text-lg font-bold leading-tight sm:text-2xl">{selected.label}</h2>
+      <section aria-live="polite" className="absolute left-1/2 top-1/2 z-10 flex aspect-square w-[68%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-primary bg-card p-3 text-center shadow-soft sm:w-[60%] sm:p-5">
+        <img src={technologyIcons[selected.id]} alt="" aria-hidden className="h-8 w-8 object-contain sm:h-14 sm:w-14" />
+        <h2 className="mt-1 font-display text-base font-bold leading-tight sm:mt-2 sm:text-2xl">{selected.label}</h2>
         <p className="mt-2 hidden text-sm leading-snug text-muted-foreground sm:block">{selected.desc}</p>
-        <p className="mt-2 text-xs font-semibold text-muted-foreground sm:mt-3">Is dit relevant voor jullie?</p>
-        <div className="mt-2 flex w-full justify-center gap-2 sm:mt-3">
+        <p className="mt-1 text-[10px] font-semibold text-muted-foreground sm:mt-3 sm:text-xs">Is dit relevant voor jullie?</p>
+        <div className="mt-1.5 flex w-full justify-center gap-2 sm:mt-3">
           <button type="button" onClick={() => choose(true)} aria-label={`Ja, ${selected.label} is relevant`}
-            className="min-w-16 rounded-full bg-primary px-4 py-2 font-display font-semibold text-primary-foreground hover:opacity-90 sm:min-w-20">Ja</button>
+            className="min-w-14 rounded-full bg-primary px-3 py-1.5 font-display text-sm font-semibold text-primary-foreground hover:opacity-90 sm:min-w-20 sm:px-4 sm:py-2 sm:text-base">Ja</button>
           <button type="button" onClick={() => choose(false)} aria-label={`Nee, ${selected.label} is niet relevant`}
-            className="min-w-16 rounded-full border-2 border-primary px-4 py-2 font-display font-semibold hover:bg-muted sm:min-w-20">Nee</button>
+            className="min-w-14 rounded-full border-2 border-primary px-3 py-1.5 font-display text-sm font-semibold hover:bg-muted sm:min-w-20 sm:px-4 sm:py-2 sm:text-base">Nee</button>
         </div>
       </section>
     </div>
